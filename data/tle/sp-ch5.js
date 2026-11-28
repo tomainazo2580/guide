@@ -94,7 +94,7 @@ enregistrerChapitres("tle", "sp", [
           {
             type: "exemple",
             titre: "Chute d’un objet",
-            texte: "Un objet est lâché sans vitesse initiale d’une hauteur h = 5 m. On néglige la résistance de l’air et on prend g = 10 m/s². L’énergie potentielle est choisie nulle au sol.\n\nAu départ : Em = mgh. Juste avant d’atteindre le sol : Em = ½mv².\n\nDonc mgh = ½mv², soit v = √(2gh) = √(100) = 10 m/s."
+            texte: "Un objet est lâché sans vitesse initiale d’une hauteur h = 5 m. On néglige la résistance de l’air et on prend g = 10 m/s². L’énergie potentielle est choisie nulle au sol.\n\nAu départ : Em = mgh. Juste avant d’atteindre le sol : Em = ½mv².\n\nDonc mgh = ½mv², soit v = √(2gh) = √100 = 10 m/s."
           },
           {
             type: "texte",
@@ -224,8 +224,8 @@ enregistrerChapitres("tle", "sp", [
       {
         niveau: 3,
         points: 5,
-        enonce: "Entraînement de synthèse. Un chariot de 2 kg part du repos sur une piste horizontale. Une force constante de 14 N le tire dans le sens du mouvement sur 5 m ; un frottement constant de 4 N s’y oppose. Le poids et la réaction normale ne travaillent pas. 1. Calculer le travail de chaque force horizontale. 2. Déterminer la vitesse finale. 3. Si le trajet dure 2 s, calculer la puissance moyenne de la traction.",
-        correction: "1. Travail de la traction : Wt = 14 × 5 = 70 J. Travail du frottement : Wf = −4 × 5 = −20 J. Le travail total est 50 J.\n2. Le chariot part du repos : ½mv² = 50. Avec m = 2 kg, v² = 50 et v = √50 = 5√2 ≈ 7,07 m/s.\n3. La puissance moyenne de la traction vaut Pmoy = Wt/Δt = 70/2 = 35 W."
+        enonce: "Entraînement de synthèse. Dans un référentiel galiléen, un chariot assimilé à un point matériel de masse 2 kg part du repos sur une piste horizontale. Une force constante de 14 N le tire dans le sens du mouvement sur 5 m ; un frottement constant de 4 N s’y oppose. Le poids et la réaction normale se compensent et ne travaillent pas. 1. Calculer le travail de chaque force horizontale. 2. Déterminer la vitesse finale. 3. Calculer la durée du trajet, puis la puissance moyenne de la traction.",
+        correction: "1. Travail de la traction : Wt = 14 × 5 = 70 J. Travail du frottement : Wf = −4 × 5 = −20 J. Le travail total est 50 J.\n\n2. Le chariot part du repos. D’après le théorème de l’énergie cinétique : ½mv² = 50. Avec m = 2 kg, v² = 50 et v = √50 = 5√2 ≈ 7,07 m/s.\n\n3. La résultante horizontale constante vaut 14 − 4 = 10 N. D’après la deuxième loi de Newton, a = 10/2 = 5 m/s². Le départ se fait du repos, donc 5 = ½ × 5 × t². Ainsi t² = 2 et t = √2 s ≈ 1,41 s.\n\nLa puissance moyenne de la traction est Pmoy = Wt/t = 70/√2 = 35√2 W ≈ 49,5 W."
       }
     ]
   }
