@@ -258,7 +258,7 @@ enregistrerChapitres("tle", "sp", [
       {
         niveau: 3,
         points: 5,
-        enonce: "Entraînement de synthèse, situation inventée : une réaction nucléaire présente une masse totale initiale au repos supérieure à la masse totale finale au repos de 3,0 × 10⁻²⁹ kg. Calculer l’énergie libérée en joules puis en MeV. Une partie de cette énergie, égale à 2,0 × 10⁻³ J, est supposée déposée uniformément dans 0,50 kg de matière lors d’une exposition indépendante. Calculer la dose absorbée. Prendre c = 3,00 × 10⁸ m/s et 1 MeV = 1,60 × 10⁻¹³ J.",
+        enonce: "Entraînement de synthèse, situation inventée : une réaction nucléaire présente une masse totale initiale au repos supérieure à la masse totale finale au repos de 3,0 × 10⁻²⁹ kg. Calculer l’énergie libérée en joules puis en MeV. Lors d’une exposition indépendante, une énergie , égale à 2,0 × 10⁻³ J, est supposée déposée uniformément dans 0,50 kg de matière lors d’une exposition indépendante. Calculer la dose absorbée. Prendre c = 3,00 × 10⁸ m/s et 1 MeV = 1,60 × 10⁻¹³ J.",
         correction: "Pour une réaction, Q = Δmc² = 3,0 × 10⁻²⁹ × (3,00 × 10⁸)² = 2,7 × 10⁻¹² J.\nEn MeV, Q = 2,7 × 10⁻¹²/(1,60 × 10⁻¹³) ≈ 16,9 MeV.\nPour l’exposition indépendante, la dose absorbée est D = énergie déposée/masse = 2,0 × 10⁻³/0,50 = 4,0 × 10⁻³ Gy, soit 4,0 mGy. Cette dose absorbée ne suffit pas, à elle seule, pour déterminer la dose efficace ou le risque."
       }
     ]
