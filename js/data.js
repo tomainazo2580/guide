@@ -1,6 +1,6 @@
 // ===== GUIDE — Classes, matières et chargement des chapitres =====
 
-var VERSION = 'v4.20';
+var VERSION = 'v4.21';
 
 var CLASSES = [
   { id: '6e', nom: 'Sixieme', dispo: true },
@@ -442,8 +442,8 @@ var MATIERES = {
       nom: 'Sciences Physiques',
       court: 'SP',
       icone: '⚗️',
-      dispo: false,
-      fichiers: []
+      dispo: true,
+      fichiers: fichiersGuide('tle', 'sp', 39)
     },
     {
       id: 'svt',
@@ -517,14 +517,12 @@ var chargementContenuGuide = (function () {
 
   for (var c = 0; c < CLASSES.length; c++) {
     var classe = CLASSES[c];
-
     if (!classe.dispo) continue;
 
     var liste = MATIERES[classe.id] || [];
 
     for (var m = 0; m < liste.length; m++) {
       var matiere = liste[m];
-
       if (!matiere.dispo) continue;
 
       for (var f = 0; f < matiere.fichiers.length; f++) {
