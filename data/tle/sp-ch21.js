@@ -26,10 +26,10 @@ enregistrerChapitres("tle", "sp", [
             texte: "Une onde électromagnétique comporte des champs électrique et magnétique variables. Pour une onde plane progressive dans le vide, ces champs sont perpendiculaires entre eux et à la direction de propagation. Leurs variations sont liées."
           },
           {
-            type: "schema",
-            titre: "Directions des champs",
-            svg: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 460 210'><circle cx='110' cy='110' r='17' fill='white' stroke='#374151' stroke-width='2'/><circle cx='110' cy='110' r='5' fill='#374151'/><line x1='110' y1='110' x2='110' y2='35' stroke='#dc2626' stroke-width='3'/><path d='M 110 26 L 103 40 L 117 40 Z' fill='#dc2626'/><line x1='110' y1='110' x2='210' y2='110' stroke='#16a34a' stroke-width='3'/><path d='M 219 110 L 205 103 L 205 117 Z' fill='#16a34a'/><text x='120' y='45' font-size='17' fill='#dc2626'>E</text><text x='170' y='100' font-size='17' fill='#16a34a'>B</text><text x='245' y='80' font-size='15'>⊙ : propagation sortant</text><text x='245' y='105' font-size='15'>du plan du dessin</text><text x='245' y='140' font-size='15'>E, B et la direction</text><text x='245' y='165' font-size='15'>de propagation sont perpendiculaires.</text></svg>",
-            legende: "Ce schéma indique trois directions perpendiculaires pour une onde plane dans le vide. Il ne représente pas les variations des champs."
+  type: "schema",
+  titre: "Directions des champs",
+  svg: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 460 210'><circle cx='110' cy='110' r='17' fill='white' stroke='#374151' stroke-width='2'/><line x1='104' y1='104' x2='116' y2='116' stroke='#374151' stroke-width='2'/><line x1='104' y1='116' x2='116' y2='104' stroke='#374151' stroke-width='2'/><line x1='110' y1='110' x2='110' y2='35' stroke='#dc2626' stroke-width='3'/><path d='M 110 26 L 103 40 L 117 40 Z' fill='#dc2626'/><line x1='110' y1='110' x2='210' y2='110' stroke='#16a34a' stroke-width='3'/><path d='M 219 110 L 205 103 L 205 117 Z' fill='#16a34a'/><text x='120' y='45' font-size='17' fill='#dc2626'>E</text><text x='170' y='100' font-size='17' fill='#16a34a'>B</text><text x='245' y='80' font-size='15'>⊗ : propagation entrant</text><text x='245' y='105' font-size='15'>dans le plan du dessin</text><text x='245' y='140' font-size='15'>E, B et la direction</text><text x='245' y='165' font-size='15'>de propagation sont perpendiculaires.</text></svg>",
+  legende: "Pour cette onde plane dans le vide, E pointe vers le haut, B vers la droite et la propagation entre dans le plan du dessin. Le schéma ne représente pas les variations des champs."
           },
           {
             type: "remarque",
