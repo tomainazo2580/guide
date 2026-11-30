@@ -1,4 +1,4 @@
-enregistrerChapitres("tle", "francais", [
+enregistrerChapitres("tle", "fr", [
   {
     id: "tle-francais-ch20",
     titre: "Chapitre 20 : Prendre des notes et reformuler fidèlement",
