@@ -1,4 +1,4 @@
-enregistrerChapitres("tle", "francais", [
+enregistrerChapitres("tle", "fr", [
   {
     id: "tle-francais-ch4",
     titre: "Chapitre 4 : Lire entre les lignes : implicite et interprétation",
