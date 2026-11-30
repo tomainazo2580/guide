@@ -1,13 +1,13 @@
-enregistrerChapitres("tle", "anglais", [
+enregistrerChapitres("tle", "eng", [
   {
-    id: "tle-anglais-ch1",
+    id: "tle-eng-ch1",
     titre: "Chapitre 1 : Réviser les bases de la phrase anglaise",
     premium: false,
     guide: false,
 
     lecons: [
       {
-        id: "tle-anglais-ch1-l1",
+        id: "tle-eng-ch1-l1",
         titre: "Leçon 1 : Construire une phrase simple",
         blocs: [
           {
@@ -48,7 +48,7 @@ enregistrerChapitres("tle", "anglais", [
       },
 
       {
-        id: "tle-anglais-ch1-l2",
+        id: "tle-eng-ch1-l2",
         titre: "Leçon 2 : Pronoms sujets et verbes essentiels",
         blocs: [
           {
@@ -95,7 +95,7 @@ enregistrerChapitres("tle", "anglais", [
       },
 
       {
-        id: "tle-anglais-ch1-l3",
+        id: "tle-eng-ch1-l3",
         titre: "Leçon 3 : Négation et question",
         blocs: [
           {
@@ -142,7 +142,7 @@ enregistrerChapitres("tle", "anglais", [
       },
 
       {
-        id: "tle-anglais-ch1-l4",
+        id: "tle-eng-ch1-l4",
         titre: "Leçon 4 : Enrichir et vérifier sa phrase",
         blocs: [
           {
