@@ -1,4 +1,4 @@
-enregistrerChapitres("tle", "francais", [
+enregistrerChapitres("tle", "fr", [
   {
     id: "tle-francais-ch10",
     titre: "Chapitre 10 : La voix active et la voix passive",
