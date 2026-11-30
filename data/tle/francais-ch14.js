@@ -1,4 +1,4 @@
-enregistrerChapitres("tle", "francais", [
+enregistrerChapitres("tle", "fr", [
   {
     id: "tle-francais-ch14",
     titre: "Chapitre 14 : Fonctions du langage, genres et types de textes",
