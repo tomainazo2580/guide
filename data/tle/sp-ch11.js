@@ -240,7 +240,7 @@ enregistrerChapitres("tle", "sp", [
         niveau: 3,
         points: 4,
         enonce: "Un électron part du repos de A vers B. On donne VB − VA = 100 V, e = 1,60 × 10⁻¹⁹ C et me = 9,11 × 10⁻³¹ kg. Les autres travaux sont négligeables. Calculer le travail électrique et estimer sa vitesse finale avec la mécanique classique.",
-        correction: "Pour l’électron, q = −e et UAB = VA − VB = −100 V. Donc WAB = qUAB = (−1,60 × 10⁻¹⁹) × (−100) = +1,60 × 10⁻¹٧ J.\nL’électron part du repos : ½mev² = WAB. Ainsi v = √(2WAB/me) = √(3,20 × 10⁻¹٧/9,11 × 10⁻³¹) ≈ 5,93 × 10⁶ m/s. Cette vitesse est faible devant celle de la lumière, ce qui rend ici l’approximation classique adaptée."
+        correction: "Pour l’électron, q = −e et UAB = VA − VB = −100 V. Donc WAB = qUAB = (−1,60 × 10⁻¹⁹) × (−100) = +1,60 × 10⁻¹⁷ J.\nL’électron part du repos : ½mev² = WAB. Ainsi v = √(2WAB/me) = √(3,20 × 10⁻¹٧/9,11 × 10⁻³¹) ≈ 5,93 × 10⁶ m/s. Cette vitesse est faible devant celle de la lumière, ce qui rend ici l’approximation classique adaptée."
       },
       {
         niveau: 3,
