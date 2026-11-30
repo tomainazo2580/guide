@@ -1,4 +1,4 @@
-enregistrerChapitres("tle", "francais", [
+enregistrerChapitres("tle", "fr", [
   {
     id: "tle-francais-ch8",
     titre: "Chapitre 8 : La phrase simple et la phrase complexe",
