@@ -1,4 +1,4 @@
-enregistrerChapitres("tle", "francais", [
+enregistrerChapitres("tle", "fr", [
   {
     id: "tle-francais-ch7",
     titre: "Chapitre 7 : Champs lexical et sémantique ; dénotation et connotation",
