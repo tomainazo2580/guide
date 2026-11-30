@@ -1,6 +1,6 @@
 // ===== GUIDE — Classes, matières et chargement des chapitres =====
 
-var VERSION = 'v4.22';
+var VERSION = 'v4.23';
 
 var CLASSES = [
   { id: '6e', nom: 'Sixieme', dispo: true },
@@ -475,7 +475,7 @@ var MATIERES = {
       court: 'Ang',
       icone: '🇬🇧',
       dispo: false,
-      fichiers: []
+      fichiers: fichiersGuide('tle', 'anglais', 31)
     },
     {
       id: 'hg',
