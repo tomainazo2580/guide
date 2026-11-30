@@ -1,4 +1,4 @@
-enregistrerChapitres("tle", "francais", [
+enregistrerChapitres("tle", "fr", [
   {
     id: "tle-francais-ch15",
     titre: "Chapitre 15 : Figures de style et procédés d’expression",
