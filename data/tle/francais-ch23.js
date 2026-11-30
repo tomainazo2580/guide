@@ -1,4 +1,4 @@
-enregistrerChapitres("tle", "francais", [
+enregistrerChapitres("tle", "fr", [
   {
     id: "tle-francais-ch23",
     titre: "Chapitre 23 : Construire un paragraphe argumenté",
