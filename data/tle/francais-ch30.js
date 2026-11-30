@@ -1,4 +1,4 @@
-enregistrerChapitres("tle", "francais", [
+enregistrerChapitres("tle", "fr", [
   {
     id: "tle-francais-ch30",
     titre: "Chapitre 30 : Méthodes et entraînements de synthèse",
