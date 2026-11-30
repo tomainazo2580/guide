@@ -1,6 +1,6 @@
 // ===== GUIDE — Classes, matières et chargement des chapitres =====
 
-var VERSION = 'v4.21';
+var VERSION = 'v4.22';
 
 var CLASSES = [
   { id: '6e', nom: 'Sixieme', dispo: true },
@@ -450,8 +450,8 @@ var MATIERES = {
       nom: 'Sciences de la Vie et de la Terre',
       court: 'SVT',
       icone: '🌱',
-      dispo: false,
-      fichiers: []
+      dispo: true,
+      fichiers: fichiersGuide('tle', 'svt', 35)
     },
     {
       id: 'mal',
