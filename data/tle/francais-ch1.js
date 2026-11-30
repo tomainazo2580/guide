@@ -1,4 +1,4 @@
-enregistrerChapitres("tle", "francais", [
+enregistrerChapitres("tle", "fr", [
   {
     id: "tle-francais-ch1",
     titre: "Chapitre 1 : Entrer dans un texte et construire son sens",
