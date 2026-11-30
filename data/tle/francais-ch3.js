@@ -1,4 +1,4 @@
-enregistrerChapitres("tle", "francais", [
+enregistrerChapitres("tle", "fr", [
   {
     id: "tle-francais-ch3",
     titre: "Chapitre 3 : Comprendre l’organisation et la progression d’un texte",
