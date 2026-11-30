@@ -1,4 +1,4 @@
-enregistrerChapitres("tle", "francais", [
+enregistrerChapitres("tle", "fr", [
   {
     id: "tle-francais-ch13",
     titre: "Chapitre 13 : Énonciation, déictiques et modalisation",
