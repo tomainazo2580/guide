@@ -1,4 +1,4 @@
-enregistrerChapitres("tle", "francais", [
+enregistrerChapitres("tle", "fr", [
   {
     id: "tle-francais-ch9",
     titre: "Chapitre 9 : Les modes et les temps verbaux",
