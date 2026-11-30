@@ -1,4 +1,4 @@
-enregistrerChapitres("tle", "francais", [
+enregistrerChapitres("tle", "fr", [
   {
     id: "tle-francais-ch2",
     titre: "Chapitre 2 : Les stratégies de lecture",
