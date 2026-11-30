@@ -159,7 +159,7 @@
         });
       }
 
-      chargerScript('js/data.js?v=3.17')
+      chargerScript('js/data.js?v=3.18')
         .then(function () {
           if (typeof chargementContenuGuide === 'undefined') {
             throw new Error('Version de data.js non compatible.');
@@ -168,7 +168,7 @@
           return chargementContenuGuide;
         })
         .then(function () {
-          return chargerScript('js/paywall-config.js?v=3.07');
+          return chargerScript('js/paywall-config.js?v=3.08');
         })
         .then(function () {
           return chargerScript('js/cles.js?v=2.01');
