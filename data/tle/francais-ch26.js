@@ -1,4 +1,4 @@
-enregistrerChapitres("tle", "francais", [
+enregistrerChapitres("tle", "fr", [
   {
     id: "tle-francais-ch26",
     titre: "Chapitre 26 : La dissertation : rédiger et réviser",
