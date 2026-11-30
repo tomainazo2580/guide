@@ -1,4 +1,4 @@
-enregistrerChapitres("tle", "francais", [
+enregistrerChapitres("tle", "fr", [
   {
     id: "tle-francais-ch29",
     titre: "Chapitre 29 : Les écrits administratifs et professionnels",
