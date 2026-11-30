@@ -1,4 +1,4 @@
-enregistrerChapitres("tle", "francais", [
+enregistrerChapitres("tle", "fr", [
   {
     id: "tle-francais-ch17",
     titre: "Chapitre 17 : Étudier un récit et ses personnages",
