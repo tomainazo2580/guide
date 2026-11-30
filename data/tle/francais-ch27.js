@@ -1,4 +1,4 @@
-enregistrerChapitres("tle", "francais", [
+enregistrerChapitres("tle", "fr", [
   {
     id: "tle-francais-ch27",
     titre: "Chapitre 27 : Comprendre et s’exprimer à l’oral",
