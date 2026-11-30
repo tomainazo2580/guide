@@ -1,4 +1,4 @@
-enregistrerChapitres("tle", "francais", [
+enregistrerChapitres("tle", "fr", [
   {
     id: "tle-francais-ch12",
     titre: "Chapitre 12 : Connecteurs, reprises et cohérence du texte",
