@@ -1,4 +1,4 @@
-enregistrerChapitres("tle", "francais", [
+enregistrerChapitres("tle", "fr", [
   {
     id: "tle-francais-ch11",
     titre: "Chapitre 11 : Reformuler : réduction, expansion et nominalisation",
