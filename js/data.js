@@ -474,7 +474,7 @@ var MATIERES = {
       nom: 'Anglais',
       court: 'Ang',
       icone: '🇬🇧',
-      dispo: false,
+      dispo: true,
       fichiers: fichiersGuide('tle', 'eng', 31)
     },
     {
