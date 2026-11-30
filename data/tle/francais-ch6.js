@@ -1,4 +1,4 @@
-enregistrerChapitres("tle", "francais", [
+enregistrerChapitres("tle", "fr", [
   {
     id: "tle-francais-ch6",
     titre: "Chapitre 6 : Le vocabulaire et les relations entre les mots",
