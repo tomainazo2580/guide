@@ -1,4 +1,4 @@
-enregistrerChapitres("tle", "francais", [
+enregistrerChapitres("tle", "fr", [
   {
     id: "tle-francais-ch18",
     titre: "Chapitre 18 : Lire la poésie et le théâtre",
