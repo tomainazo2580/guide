@@ -466,8 +466,8 @@ var MATIERES = {
       nom: 'Francais',
       court: 'Fr',
       icone: '📖',
-      dispo: false,
-      fichiers: []
+      dispo: true,
+      fichiers: fichiersGuide('tle', 'francais', 30)
     },
     {
       id: 'eng',
