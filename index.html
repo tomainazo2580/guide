@@ -80,35 +80,15 @@
       border-radius: 10px 10px 0 0;
     }
 
-    .hors-ligne {
-      flex-shrink: 0;
-      padding: 7px 10px;
-      text-align: center;
+    .guide-etat-hors-ligne {
+      margin: 12px 0;
+      padding: 12px 14px;
+      border: 1px solid var(--bordure, #e2e8f0);
+      border-radius: 10px;
       background: var(--carte, #ffffff);
-      border-bottom: 1px solid var(--bordure, #e2e8f0);
-    }
-
-    .hors-ligne button {
-      padding: 7px 12px;
-      border: 0;
-      border-radius: 8px;
-      background: #1e88e5;
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .hors-ligne button:disabled {
-      opacity: 0.6;
-      cursor: default;
-    }
-
-    .hors-ligne-message {
-      margin: 5px 0 0;
-      color: var(--texte-doux, #64748b);
-      font-size: 12px;
-      line-height: 1.3;
+      color: var(--texte, #1e293b);
+      font-size: 14px;
+      line-height: 1.4;
     }
   </style>
 </head>
@@ -120,21 +100,6 @@
       Réussis ton année scolaire 🇲🇬
     </div>
   </header>
-
-  <div class="hors-ligne">
-    <button id="btn-hors-ligne" type="button" disabled>
-      Préparer Guide hors ligne
-    </button>
-
-    <p
-      id="message-hors-ligne"
-      class="hors-ligne-message"
-      role="status"
-      aria-live="polite"
-    >
-      Chargement de Guide…
-    </p>
-  </div>
 
   <main id="ecran" class="ecran"></main>
 
@@ -164,24 +129,27 @@
     (function () {
       var ecranChargement = document.getElementById('ecran');
       var barre = document.querySelector('.barre-bas');
-      var boutonHorsLigne = document.getElementById('btn-hors-ligne');
-      var messageHorsLigne = document.getElementById('message-hors-ligne');
 
       var applicationChargee = false;
-      var serviceWorkerPret = false;
+      var verificationEnCours = false;
       var preparationEnCours = false;
+      var controleur = null;
 
-      // Ces adresses servent à la fois au chargement de l'application
-      // et à la préparation hors ligne.
+      var texteEtat =
+        '📥 Hors ligne : vérification en attente.';
+
+      // Le marqueur de page permet de distinguer cette version
+      // de la précédente préparation contenant l'ancien bouton.
       var fichiersApplication = {
         page: 'index.html',
+        marqueurPage: 'index.html?v=hors-ligne-auto-1',
         manifest: 'manifest.json?v=3.49',
         icone: 'icons/icon.png',
         style: 'css/style.css?v=3.49',
         data: 'js/data.js?v=3.18',
         configPremium: 'js/paywall-config.js?v=3.08',
         cles: 'js/cles.js?v=2.01',
-        application: 'js/app.js?v=3.49',
+        application: 'js/app.js?v=3.50',
         examen: 'js/examen.js?v=3.52',
         premium: 'js/paywall.js?v=3.02',
         accueil: 'js/accueil.js?v=4'
@@ -192,14 +160,6 @@
       ecranChargement.innerHTML =
         '<div class="vide">📚 Chargement des matières…<br>' +
         'Merci de patienter.</div>';
-
-      function actualiserBouton() {
-        boutonHorsLigne.disabled = !(
-          applicationChargee &&
-          serviceWorkerPret &&
-          !preparationEnCours
-        );
-      }
 
       function chargerScript(url) {
         return new Promise(function (resolve, reject) {
@@ -219,9 +179,59 @@
         });
       }
 
+      function afficherEtatSiVisible() {
+        var zone = document.getElementById('guide-etat-hors-ligne');
+
+        if (zone) {
+          zone.textContent = texteEtat;
+        }
+      }
+
+      function changerEtat(texte) {
+        texteEtat = texte;
+        afficherEtatSiVisible();
+      }
+
+      // Ajoute l'état aux réglages sans modifier app.js.
+      // Cette fonction est installée après accueil.js pour conserver
+      // les adaptations déjà faites par celui-ci.
+      function installerEtatDansReglages() {
+        var anciensReglages = afficherReglages;
+
+        afficherReglages = function () {
+          anciensReglages();
+
+          // Ne rien ajouter si un examen bloque les réglages.
+          if (typeof verrouExamen === 'function' && verrouExamen()) {
+            return;
+          }
+
+          var zone = document.getElementById('guide-etat-hors-ligne');
+
+          if (!zone) {
+            zone = document.createElement('div');
+            zone.id = 'guide-etat-hors-ligne';
+            zone.className = 'guide-etat-hors-ligne';
+            zone.setAttribute('role', 'status');
+            zone.setAttribute('aria-live', 'polite');
+
+            var titre = ecranChargement.querySelector('.titre-page');
+
+            if (titre && titre.nextSibling) {
+              ecranChargement.insertBefore(zone, titre.nextSibling);
+            } else {
+              ecranChargement.appendChild(zone);
+            }
+          }
+
+          afficherEtatSiVisible();
+        };
+      }
+
       function construireListeHorsLigne() {
         var fichiers = [
           fichiersApplication.page,
+          fichiersApplication.marqueurPage,
           fichiersApplication.manifest,
           fichiersApplication.icone,
           fichiersApplication.style,
@@ -263,17 +273,110 @@
         return fichiers;
       }
 
-      function preparerHorsLigne() {
-        if (!navigator.onLine) {
-          messageHorsLigne.textContent =
-            'Connecte-toi à Internet pour préparer Guide hors ligne.';
+      function preparerHorsLigne(fichiers) {
+        if (
+          preparationEnCours ||
+          !controleur ||
+          !navigator.onLine
+        ) {
           return;
         }
 
-        if (!navigator.serviceWorker.controller) {
-          messageHorsLigne.textContent =
-            'Le système hors ligne se met en place. ' +
-            'Recharge la page, puis réessaie.';
+        preparationEnCours = true;
+
+        changerEtat(
+          '📥 Hors ligne : préparation en cours. ' +
+          'Garde Guide ouvert et connecté.'
+        );
+
+        var canal = new MessageChannel();
+        var delai;
+
+        function terminerCanal() {
+          clearTimeout(delai);
+          canal.port1.close();
+          preparationEnCours = false;
+        }
+
+        // Si le navigateur interrompt le service worker, ne pas
+        // laisser l'état « en cours » indéfiniment.
+        function renouvelerDelai() {
+          clearTimeout(delai);
+
+          delai = setTimeout(function () {
+            terminerCanal();
+
+            changerEtat(
+              '⚠️ Hors ligne : préparation interrompue. ' +
+              'Elle sera réessayée à la prochaine ouverture.'
+            );
+          }, 120000);
+        }
+
+        canal.port1.onmessage = function (evenement) {
+          var donnees = evenement.data || {};
+
+          if (donnees.type === 'debut') {
+            renouvelerDelai();
+          } else if (donnees.type === 'progression') {
+            renouvelerDelai();
+
+            changerEtat(
+              '📥 Hors ligne : préparation ' +
+              donnees.termines + ' / ' + donnees.total +
+              ' fichiers.'
+            );
+          } else if (donnees.type === 'termine') {
+            terminerCanal();
+
+            changerEtat(
+              '✅ Hors ligne : fichiers préparés. ' +
+              'Tu peux tester Guide sans Internet.'
+            );
+          } else if (donnees.type === 'erreur') {
+            terminerCanal();
+
+            changerEtat(
+              '⚠️ Hors ligne : préparation à reprendre. ' +
+              'Guide réessaiera à la prochaine ouverture.'
+            );
+
+            if (window.console && console.error) {
+              console.error(
+                'Préparation hors ligne :',
+                donnees.message
+              );
+            }
+          }
+        };
+
+        renouvelerDelai();
+
+        try {
+          controleur.postMessage(
+            {
+              type: 'PREPARER_HORS_LIGNE',
+              fichiers: fichiers
+            },
+            [canal.port2]
+          );
+        } catch (erreur) {
+          terminerCanal();
+
+          changerEtat(
+            '⚠️ Hors ligne : préparation à reprendre. ' +
+            'Guide réessaiera à la prochaine ouverture.'
+          );
+        }
+      }
+
+      function verifierEtPreparer() {
+        if (
+          !applicationChargee ||
+          !controleur ||
+          verificationEnCours ||
+          preparationEnCours
+        ) {
           return;
         }
 
@@ -282,102 +385,135 @@
         try {
           fichiers = construireListeHorsLigne();
         } catch (erreur) {
-          messageHorsLigne.textContent =
-            'Impossible de préparer la liste des fichiers : ' +
-            erreur.message;
+          changerEtat(
+            '⚠️ Hors ligne : vérification impossible.'
+          );
           return;
         }
 
-        preparationEnCours = true;
-        actualiserBouton();
+        verificationEnCours = true;
 
-        messageHorsLigne.textContent =
-          'Préparation en cours. Garde cette page ouverte…';
+        changerEtat('🔎 Hors ligne : vérification en cours…');
 
         var canal = new MessageChannel();
+
+        var delai = setTimeout(function () {
+          verificationEnCours = false;
+          canal.port1.close();
+
+          changerEtat(
+            '⚠️ Hors ligne : vérification interrompue. ' +
+            'Rouvre Guide pour réessayer.'
+          );
+        }, 30000);
 
         canal.port1.onmessage = function (evenement) {
           var donnees = evenement.data || {};
 
-          if (donnees.type === 'debut') {
-            messageHorsLigne.textContent =
-              'Téléchargement de ' + donnees.total +
-              ' fichiers. Garde cette page ouverte…';
+          clearTimeout(delai);
+          canal.port1.close();
+          verificationEnCours = false;
+
+          if (donnees.type === 'etat' && donnees.pret) {
+            changerEtat(
+              '✅ Hors ligne : fichiers préparés. ' +
+              'Tu peux tester Guide sans Internet.'
+            );
+            return;
           }
 
-          if (donnees.type === 'progression') {
-            messageHorsLigne.textContent =
-              'Préparation : ' + donnees.termines +
-              ' / ' + donnees.total + ' fichiers.';
-          }
-
-          if (donnees.type === 'termine') {
-            preparationEnCours = false;
-            actualiserBouton();
-
-            messageHorsLigne.textContent =
-              'Préparation terminée : ' + donnees.total +
-              ' fichiers enregistrés. Tu peux tester sans Internet.';
-
-            canal.port1.close();
+          if (donnees.type === 'etat' && donnees.preparationEnCours) {
+            changerEtat(
+              '📥 Hors ligne : une préparation est déjà en cours.'
+            );
+            return;
           }
 
           if (donnees.type === 'erreur') {
-            preparationEnCours = false;
-            actualiserBouton();
-
-            messageHorsLigne.textContent =
-              'Préparation échouée : ' + donnees.message +
-              ' Vérifie ta connexion ou ton espace disponible, puis réessaie.';
-
-            canal.port1.close();
+            changerEtat(
+              '⚠️ Hors ligne : vérification impossible. ' +
+              'Rouvre Guide pour réessayer.'
+            );
+            return;
           }
+
+          if (!navigator.onLine) {
+            changerEtat(
+              '⚠️ Hors ligne : préparation à faire. ' +
+              'Connecte-toi à Internet et rouvre Guide.'
+            );
+            return;
+          }
+
+          preparerHorsLigne(fichiers);
         };
 
         try {
-          navigator.serviceWorker.controller.postMessage(
+          controleur.postMessage(
             {
-              type: 'PREPARER_HORS_LIGNE',
+              type: 'VERIFIER_HORS_LIGNE',
               fichiers: fichiers
             },
             [canal.port2]
           );
         } catch (erreur) {
-          preparationEnCours = false;
-          actualiserBouton();
+          clearTimeout(delai);
           canal.port1.close();
+          verificationEnCours = false;
 
-          messageHorsLigne.textContent =
-            'Impossible de lancer la préparation : ' + erreur.message;
+          changerEtat(
+            '⚠️ Hors ligne : vérification impossible.'
+          );
         }
       }
 
-      boutonHorsLigne.addEventListener('click', preparerHorsLigne);
+      function actualiserControleur() {
+        controleur = navigator.serviceWorker.controller;
+
+        if (controleur) {
+          verifierEtPreparer();
+        }
+      }
 
       if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener(
+          'controllerchange',
+          actualiserControleur
+        );
+
         navigator.serviceWorker
           .register('service-worker.js')
           .then(function () {
             return navigator.serviceWorker.ready;
           })
           .then(function () {
-            serviceWorkerPret = true;
-            actualiserBouton();
+            actualiserControleur();
 
-            if (applicationChargee) {
-              messageHorsLigne.textContent =
-                'Connecte-toi pour préparer toutes les classes hors ligne.';
+            if (!controleur) {
+              changerEtat(
+                '🔄 Hors ligne : initialisation en cours. ' +
+                'Recharge Guide si nécessaire.'
+              );
             }
           })
           .catch(function (erreur) {
-            messageHorsLigne.textContent =
-              'Le système hors ligne ne peut pas démarrer : ' +
-              erreur.message;
+            changerEtat(
+              '⚠️ Hors ligne : système indisponible.'
+            );
+
+            if (window.console && console.error) {
+              console.error('Service worker :', erreur);
+            }
           });
       } else {
-        messageHorsLigne.textContent =
-          'Ce navigateur ne prend pas en charge le système hors ligne.';
+        changerEtat(
+          '⚠️ Hors ligne : non disponible sur ce navigateur.'
+        );
       }
+
+      window.addEventListener('online', function () {
+        verifierEtPreparer();
+      });
 
       chargerScript(fichiersApplication.data)
         .then(function () {
@@ -406,19 +542,12 @@
           return chargerScript(fichiersApplication.accueil);
         })
         .then(function () {
-          // L'application continue de gérer la visibilité de la barre.
           barre.style.display = '';
 
-          applicationChargee = true;
-          actualiserBouton();
+          installerEtatDansReglages();
 
-          if (serviceWorkerPret) {
-            messageHorsLigne.textContent =
-              'Connecte-toi pour préparer toutes les classes hors ligne.';
-          } else if ('serviceWorker' in navigator) {
-            messageHorsLigne.textContent =
-              'Initialisation du système hors ligne…';
-          }
+          applicationChargee = true;
+          verifierEtPreparer();
         })
         .catch(function (erreur) {
           ecranChargement.innerHTML = '';
@@ -440,11 +569,6 @@
 
           ecranChargement.appendChild(message);
           ecranChargement.appendChild(bouton);
-
-          if ('serviceWorker' in navigator) {
-            messageHorsLigne.textContent =
-              'La préparation nécessite d’abord un chargement complet de Guide.';
-          }
         });
     })();
   </script>
