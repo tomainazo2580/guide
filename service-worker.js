@@ -1,329 +1,576 @@
-// ===== GUIDE — Stockage et accès hors ligne =====
-//
-// Les chapitres préparés sont utilisés en priorité.
-// Les autres fichiers sont demandés au réseau en priorité,
-// avec recours à la préparation hors ligne si nécessaire.
-//
-// Une nouvelle préparation devient active uniquement lorsque
-// tous ses fichiers ont été enregistrés avec succès.
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1e3a5f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
 
-var GUIDE_PREFIXE = 'guide-hors-ligne-';
-var GUIDE_META = 'guide-hors-ligne-meta';
+  <title>Guide — Révisions scolaires</title>
 
-var GUIDE_CLE_ACTIVE = new URL(
-  '__guide_preparation_active__',
-  self.registration.scope
-).href;
+  <link rel="manifest" href="manifest.json?v=3.49">
+  <link rel="icon" href="icons/icon.png">
+  <link rel="apple-touch-icon" href="icons/icon.png">
+  <link rel="stylesheet" href="css/style.css?v=3.49">
 
-var GUIDE_TELECHARGEMENTS = 8;
-var preparationEnCours = false;
-
-self.addEventListener('install', function (evenement) {
-  evenement.waitUntil(self.skipWaiting());
-});
-
-self.addEventListener('activate', function (evenement) {
-  evenement.waitUntil(self.clients.claim());
-});
-
-function informer(port, donnees) {
-  if (port) {
-    port.postMessage(donnees);
-  }
-}
-
-function normaliserAdresse(adresse) {
-  var url = new URL(adresse, self.registration.scope);
-  var scope = new URL(self.registration.scope);
-
-  if (
-    url.origin !== scope.origin ||
-    url.pathname.indexOf(scope.pathname) !== 0
-  ) {
-    throw new Error('Adresse hors de Guide : ' + url.href);
-  }
-
-  url.hash = '';
-  return url.href;
-}
-
-function lireCacheActif() {
-  return caches.open(GUIDE_META)
-    .then(function (cache) {
-      return cache.match(GUIDE_CLE_ACTIVE);
-    })
-    .then(function (reponse) {
-      return reponse ? reponse.text() : null;
-    });
-}
-
-function definirCacheActif(nom) {
-  return caches.open(GUIDE_META)
-    .then(function (cache) {
-      return cache.put(
-        GUIDE_CLE_ACTIVE,
-        new Response(nom, {
-          headers: {
-            'Content-Type': 'text/plain; charset=utf-8'
-          }
-        })
-      );
-    });
-}
-
-function enregistrerFichier(cache, adresse) {
-  var requete = new Request(adresse, {
-    method: 'GET',
-    cache: 'no-store'
-  });
-
-  return fetch(requete)
-    .then(function (reponse) {
-      if (!reponse.ok) {
-        throw new Error(
-          'Impossible de télécharger ' + adresse +
-          ' (erreur ' + reponse.status + ')'
-        );
-      }
-
-      var chemin = new URL(adresse).pathname;
-      var type = reponse.headers.get('Content-Type') || '';
-
-      if (
-        (chemin.endsWith('.js') || chemin.endsWith('.css')) &&
-        type.toLowerCase().indexOf('text/html') !== -1
-      ) {
-        throw new Error(
-          'Le fichier reçu semble être une page HTML : ' + adresse
-        );
-      }
-
-      return cache.put(requete, reponse);
-    });
-}
-
-function preparerHorsLigne(adresses, port) {
-  if (preparationEnCours) {
-    informer(port, {
-      type: 'erreur',
-      message: 'Une préparation est déjà en cours.'
-    });
-    return Promise.resolve();
-  }
-
-  preparationEnCours = true;
-
-  var liste;
-
-  try {
-    if (!Array.isArray(adresses) || adresses.length === 0) {
-      throw new Error('La liste des fichiers est vide.');
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
     }
 
-    liste = Array.from(new Set(adresses.map(normaliserAdresse)));
-  } catch (erreur) {
-    preparationEnCours = false;
-
-    informer(port, {
-      type: 'erreur',
-      message: erreur.message
-    });
-
-    if (port) {
-      port.close();
+    body {
+      display: flex;
+      flex-direction: column;
+      background: var(--fond, #f1f5f9);
+      color: var(--texte, #1e293b);
+      transition: background 0.3s, color 0.3s;
     }
 
-    return Promise.resolve();
-  }
+    body.sombre {
+      --fond: #0f172a;
+      --carte: #1e293b;
+      --texte: #e2e8f0;
+      --texte-doux: #94a3b8;
+      --bordure: #334155;
+    }
 
-  var nomCache =
-    GUIDE_PREFIXE +
-    'preparation-' +
-    Date.now() +
-    '-' +
-    Math.random().toString(36).slice(2);
+    header {
+      flex-shrink: 0;
+    }
 
-  var prochain = 0;
-  var termines = 0;
-  var echec = null;
+    #ecran {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
 
-  informer(port, {
-    type: 'debut',
-    total: liste.length
-  });
+    .barre-bas {
+      flex-shrink: 0;
+      display: flex;
+      background: var(--carte, #ffffff);
+      border-top: 1px solid var(--bordure, #e2e8f0);
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
+    }
 
-  return caches.open(nomCache)
-    .then(function (cache) {
-      function telechargerSuivant() {
-        if (echec || prochain >= liste.length) {
-          return Promise.resolve();
+    .barre-bas button {
+      flex: 1;
+      padding: 8px 2px 6px;
+      background: none;
+      border: none;
+      color: var(--texte-doux, #64748b);
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+
+    .barre-bas button .ico {
+      font-size: 20px;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .barre-bas button.actif {
+      color: #1e88e5;
+      background: rgba(30, 136, 229, 0.1);
+      border-radius: 10px 10px 0 0;
+    }
+
+    .guide-etat-hors-ligne {
+      margin: 12px 0;
+      padding: 12px 14px;
+      border: 1px solid var(--bordure, #e2e8f0);
+      border-radius: 10px;
+      background: var(--carte, #ffffff);
+      color: var(--texte, #1e293b);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="haut">
+    <div class="haut-titre">📘 Guide</div>
+    <div class="haut-sous-titre">
+      Réussis ton année scolaire 🇲🇬
+    </div>
+  </header>
+
+  <main id="ecran" class="ecran"></main>
+
+  <nav class="barre-bas">
+    <button id="btn-accueil" class="actif" onclick="afficherAccueil()">
+      <span class="ico">🏠</span>Accueil
+    </button>
+
+    <button id="btn-recherche" onclick="afficherRecherche()">
+      <span class="ico">🔍</span>Recherche
+    </button>
+
+    <button id="btn-examen" onclick="afficherExamen()">
+      <span class="ico">🎓</span>Examen
+    </button>
+
+    <button id="btn-notes" onclick="afficherNotes()">
+      <span class="ico">📒</span>Notes
+    </button>
+
+    <button id="btn-reglages" onclick="afficherReglages()">
+      <span class="ico">⚙️</span>Réglages
+    </button>
+  </nav>
+
+  <script>
+    (function () {
+      var ecranChargement = document.getElementById('ecran');
+      var barre = document.querySelector('.barre-bas');
+
+      var applicationChargee = false;
+      var verificationEnCours = false;
+      var preparationEnCours = false;
+      var controleur = null;
+
+      var texteEtat =
+        '📥 Hors ligne : vérification en attente.';
+
+      // Le marqueur de page permet de distinguer cette version
+      // de la précédente préparation contenant l'ancien bouton.
+      var fichiersApplication = {
+        page: 'index.html',
+        marqueurPage: 'index.html?v=hors-ligne-auto-1',
+        manifest: 'manifest.json?v=3.49',
+        icone: 'icons/icon.png',
+        style: 'css/style.css?v=3.49',
+        data: 'js/data.js?v=3.18',
+        configPremium: 'js/paywall-config.js?v=3.08',
+        cles: 'js/cles.js?v=2.01',
+        application: 'js/app.js?v=3.50',
+        examen: 'js/examen.js?v=3.52',
+        premium: 'js/paywall.js?v=3.02',
+        accueil: 'js/accueil.js?v=4'
+      };
+
+      barre.style.display = 'none';
+
+      ecranChargement.innerHTML =
+        '<div class="vide">📚 Chargement des matières…<br>' +
+        'Merci de patienter.</div>';
+
+      function chargerScript(url) {
+        return new Promise(function (resolve, reject) {
+          var script = document.createElement('script');
+
+          script.src = url;
+
+          script.onload = function () {
+            resolve();
+          };
+
+          script.onerror = function () {
+            reject(new Error('Impossible de charger ' + url));
+          };
+
+          document.body.appendChild(script);
+        });
+      }
+
+      function afficherEtatSiVisible() {
+        var zone = document.getElementById('guide-etat-hors-ligne');
+
+        if (zone) {
+          zone.textContent = texteEtat;
         }
-
-        var adresse = liste[prochain];
-        prochain++;
-
-        return enregistrerFichier(cache, adresse)
-          .then(function () {
-            termines++;
-
-            informer(port, {
-              type: 'progression',
-              termines: termines,
-              total: liste.length
-            });
-
-            return telechargerSuivant();
-          })
-          .catch(function (erreur) {
-            if (!echec) {
-              echec = erreur;
-            }
-          });
       }
 
-      var travailleurs = [];
-      var nombre = Math.min(GUIDE_TELECHARGEMENTS, liste.length);
-
-      for (var i = 0; i < nombre; i++) {
-        travailleurs.push(telechargerSuivant());
+      function changerEtat(texte) {
+        texteEtat = texte;
+        afficherEtatSiVisible();
       }
 
-      return Promise.all(travailleurs);
-    })
-    .then(function () {
-      if (echec) {
-        throw echec;
-      }
+      // Ajoute l'état aux réglages sans modifier app.js.
+      // Cette fonction est installée après accueil.js pour conserver
+      // les adaptations déjà faites par celui-ci.
+      function installerEtatDansReglages() {
+        var anciensReglages = afficherReglages;
 
-      return definirCacheActif(nomCache);
-    })
-    .then(function () {
-      informer(port, {
-        type: 'termine',
-        total: liste.length
-      });
+        afficherReglages = function () {
+          anciensReglages();
 
-      return caches.keys()
-        .then(function (noms) {
-          return Promise.all(noms.map(function (nom) {
-            if (
-              nom.indexOf(GUIDE_PREFIXE + 'preparation-') === 0 &&
-              nom !== nomCache
-            ) {
-              return caches.delete(nom);
-            }
-
-            return Promise.resolve();
-          }));
-        })
-        .catch(function () {
-          // La préparation reste valide si le nettoyage échoue.
-        });
-    })
-    .catch(function (erreur) {
-      return caches.delete(nomCache)
-        .catch(function () {
-          // On conserve l'erreur initiale.
-        })
-        .then(function () {
-          informer(port, {
-            type: 'erreur',
-            message: erreur.message || 'La préparation a échoué.'
-          });
-        });
-    })
-    .then(function () {
-      preparationEnCours = false;
-
-      if (port) {
-        port.close();
-      }
-    });
-}
-
-self.addEventListener('message', function (evenement) {
-  var donnees = evenement.data || {};
-  var port = evenement.ports && evenement.ports[0];
-
-  if (donnees.type === 'PREPARER_HORS_LIGNE') {
-    evenement.waitUntil(
-      preparerHorsLigne(donnees.fichiers, port)
-    );
-  }
-});
-
-// Recherche un fichier dans la dernière préparation complète.
-function chercherDansPreparation(requete) {
-  return lireCacheActif()
-    .then(function (nomCache) {
-      if (!nomCache) {
-        return null;
-      }
-
-      return caches.open(nomCache)
-        .then(function (cache) {
-          if (requete.mode === 'navigate') {
-            var page = new URL(
-              'index.html',
-              self.registration.scope
-            ).href;
-
-            return cache.match(page);
+          // Ne rien ajouter si un examen bloque les réglages.
+          if (typeof verrouExamen === 'function' && verrouExamen()) {
+            return;
           }
 
-          // La version ?v=... doit correspondre exactement.
-          return cache.match(requete);
-        });
-    });
-}
+          var zone = document.getElementById('guide-etat-hors-ligne');
 
-self.addEventListener('fetch', function (evenement) {
-  var requete = evenement.request;
-  var url = new URL(requete.url);
-  var scope = new URL(self.registration.scope);
+          if (!zone) {
+            zone = document.createElement('div');
+            zone.id = 'guide-etat-hors-ligne';
+            zone.className = 'guide-etat-hors-ligne';
+            zone.setAttribute('role', 'status');
+            zone.setAttribute('aria-live', 'polite');
 
-  if (
-    requete.method !== 'GET' ||
-    url.origin !== scope.origin ||
-    url.pathname.indexOf(scope.pathname) !== 0
-  ) {
-    return;
-  }
+            var titre = ecranChargement.querySelector('.titre-page');
 
-  var cheminRelatif = url.pathname.slice(scope.pathname.length);
+            if (titre && titre.nextSibling) {
+              ecranChargement.insertBefore(zone, titre.nextSibling);
+            } else {
+              ecranChargement.appendChild(zone);
+            }
+          }
 
-  var estChapitre =
-    cheminRelatif.indexOf('data/') === 0 &&
-    cheminRelatif.endsWith('.js');
+          afficherEtatSiVisible();
+        };
+      }
 
-  if (estChapitre) {
-    // Si cette version précise du chapitre est déjà préparée,
-    // on l'utilise sans attendre le réseau.
-    evenement.respondWith(
-      chercherDansPreparation(requete)
-        .then(function (reponse) {
-          return reponse || fetch(requete);
-        })
-    );
+      function construireListeHorsLigne() {
+        var fichiers = [
+          fichiersApplication.page,
+          fichiersApplication.marqueurPage,
+          fichiersApplication.manifest,
+          fichiersApplication.icone,
+          fichiersApplication.style,
+          fichiersApplication.data,
+          fichiersApplication.configPremium,
+          fichiersApplication.cles,
+          fichiersApplication.application,
+          fichiersApplication.examen,
+          fichiersApplication.premium,
+          fichiersApplication.accueil
+        ];
 
-    return;
-  }
+        for (var c = 0; c < CLASSES.length; c++) {
+          var classe = CLASSES[c];
 
-  // Pour les autres fichiers, on essaie d'abord le réseau.
-  // Si la connexion échoue, on utilise la préparation complète.
-  evenement.respondWith(
-    fetch(requete)
-      .catch(function () {
-        return chercherDansPreparation(requete)
-          .then(function (reponse) {
-            if (!reponse) {
-              throw new Error(
-                'Fichier non disponible hors ligne : ' + requete.url
+          if (!classe.dispo) {
+            continue;
+          }
+
+          var matieres = MATIERES[classe.id] || [];
+
+          for (var m = 0; m < matieres.length; m++) {
+            var matiere = matieres[m];
+
+            if (!matiere.dispo) {
+              continue;
+            }
+
+            for (var f = 0; f < matiere.fichiers.length; f++) {
+              fichiers.push(
+                matiere.fichiers[f] +
+                '?v=' +
+                encodeURIComponent(VERSION)
               );
             }
+          }
+        }
 
-            return reponse;
+        return fichiers;
+      }
+
+      function preparerHorsLigne(fichiers) {
+        if (
+          preparationEnCours ||
+          !controleur ||
+          !navigator.onLine
+        ) {
+          return;
+        }
+
+        preparationEnCours = true;
+
+        changerEtat(
+          '📥 Hors ligne : préparation en cours. ' +
+          'Garde Guide ouvert et connecté.'
+        );
+
+        var canal = new MessageChannel();
+        var delai;
+
+        function terminerCanal() {
+          clearTimeout(delai);
+          canal.port1.close();
+          preparationEnCours = false;
+        }
+
+        // Si le navigateur interrompt le service worker, ne pas
+        // laisser l'état « en cours » indéfiniment.
+        function renouvelerDelai() {
+          clearTimeout(delai);
+
+          delai = setTimeout(function () {
+            terminerCanal();
+
+            changerEtat(
+              '⚠️ Hors ligne : préparation interrompue. ' +
+              'Elle sera réessayée à la prochaine ouverture.'
+            );
+          }, 120000);
+        }
+
+        canal.port1.onmessage = function (evenement) {
+          var donnees = evenement.data || {};
+
+          if (donnees.type === 'debut') {
+            renouvelerDelai();
+          } else if (donnees.type === 'progression') {
+            renouvelerDelai();
+
+            changerEtat(
+              '📥 Hors ligne : préparation ' +
+              donnees.termines + ' / ' + donnees.total +
+              ' fichiers.'
+            );
+          } else if (donnees.type === 'termine') {
+            terminerCanal();
+
+            changerEtat(
+              '✅ Hors ligne : fichiers préparés. ' +
+              'Tu peux tester Guide sans Internet.'
+            );
+          } else if (donnees.type === 'erreur') {
+            terminerCanal();
+
+            changerEtat(
+              '⚠️ Hors ligne : préparation à reprendre. ' +
+              'Guide réessaiera à la prochaine ouverture.'
+            );
+
+            if (window.console && console.error) {
+              console.error(
+                'Préparation hors ligne :',
+                donnees.message
+              );
+            }
+          }
+        };
+
+        renouvelerDelai();
+
+        try {
+          controleur.postMessage(
+            {
+              type: 'PREPARER_HORS_LIGNE',
+              fichiers: fichiers
+            },
+            [canal.port2]
+          );
+        } catch (erreur) {
+          terminerCanal();
+
+          changerEtat(
+            '⚠️ Hors ligne : préparation à reprendre. ' +
+            'Guide réessaiera à la prochaine ouverture.'
+          );
+        }
+      }
+
+      function verifierEtPreparer() {
+        if (
+          !applicationChargee ||
+          !controleur ||
+          verificationEnCours ||
+          preparationEnCours
+        ) {
+          return;
+        }
+
+        var fichiers;
+
+        try {
+          fichiers = construireListeHorsLigne();
+        } catch (erreur) {
+          changerEtat(
+            '⚠️ Hors ligne : vérification impossible.'
+          );
+          return;
+        }
+
+        verificationEnCours = true;
+
+        changerEtat('🔎 Hors ligne : vérification en cours…');
+
+        var canal = new MessageChannel();
+
+        var delai = setTimeout(function () {
+          verificationEnCours = false;
+          canal.port1.close();
+
+          changerEtat(
+            '⚠️ Hors ligne : vérification interrompue. ' +
+            'Rouvre Guide pour réessayer.'
+          );
+        }, 30000);
+
+        canal.port1.onmessage = function (evenement) {
+          var donnees = evenement.data || {};
+
+          clearTimeout(delai);
+          canal.port1.close();
+          verificationEnCours = false;
+
+          if (donnees.type === 'etat' && donnees.pret) {
+            changerEtat(
+              '✅ Hors ligne : fichiers préparés. ' +
+              'Tu peux tester Guide sans Internet.'
+            );
+            return;
+          }
+
+          if (donnees.type === 'etat' && donnees.preparationEnCours) {
+            changerEtat(
+              '📥 Hors ligne : une préparation est déjà en cours.'
+            );
+            return;
+          }
+
+          if (donnees.type === 'erreur') {
+            changerEtat(
+              '⚠️ Hors ligne : vérification impossible. ' +
+              'Rouvre Guide pour réessayer.'
+            );
+            return;
+          }
+
+          if (!navigator.onLine) {
+            changerEtat(
+              '⚠️ Hors ligne : préparation à faire. ' +
+              'Connecte-toi à Internet et rouvre Guide.'
+            );
+            return;
+          }
+
+          preparerHorsLigne(fichiers);
+        };
+
+        try {
+          controleur.postMessage(
+            {
+              type: 'VERIFIER_HORS_LIGNE',
+              fichiers: fichiers
+            },
+            [canal.port2]
+          );
+        } catch (erreur) {
+          clearTimeout(delai);
+          canal.port1.close();
+          verificationEnCours = false;
+
+          changerEtat(
+            '⚠️ Hors ligne : vérification impossible.'
+          );
+        }
+      }
+
+      function actualiserControleur() {
+        controleur = navigator.serviceWorker.controller;
+
+        if (controleur) {
+          verifierEtPreparer();
+        }
+      }
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener(
+          'controllerchange',
+          actualiserControleur
+        );
+
+        navigator.serviceWorker
+          .register('service-worker.js')
+          .then(function () {
+            return navigator.serviceWorker.ready;
+          })
+          .then(function () {
+            actualiserControleur();
+
+            if (!controleur) {
+              changerEtat(
+                '🔄 Hors ligne : initialisation en cours. ' +
+                'Recharge Guide si nécessaire.'
+              );
+            }
+          })
+          .catch(function (erreur) {
+            changerEtat(
+              '⚠️ Hors ligne : système indisponible.'
+            );
+
+            if (window.console && console.error) {
+              console.error('Service worker :', erreur);
+            }
           });
-      })
-  );
-});
+      } else {
+        changerEtat(
+          '⚠️ Hors ligne : non disponible sur ce navigateur.'
+        );
+      }
+
+      window.addEventListener('online', function () {
+        verifierEtPreparer();
+      });
+
+      chargerScript(fichiersApplication.data)
+        .then(function () {
+          if (typeof chargementContenuGuide === 'undefined') {
+            throw new Error('Version de data.js non compatible.');
+          }
+
+          return chargementContenuGuide;
+        })
+        .then(function () {
+          return chargerScript(fichiersApplication.configPremium);
+        })
+        .then(function () {
+          return chargerScript(fichiersApplication.cles);
+        })
+        .then(function () {
+          return chargerScript(fichiersApplication.application);
+        })
+        .then(function () {
+          return chargerScript(fichiersApplication.examen);
+        })
+        .then(function () {
+          return chargerScript(fichiersApplication.premium);
+        })
+        .then(function () {
+          return chargerScript(fichiersApplication.accueil);
+        })
+        .then(function () {
+          barre.style.display = '';
+
+          installerEtatDansReglages();
+
+          applicationChargee = true;
+          verifierEtPreparer();
+        })
+        .catch(function (erreur) {
+          ecranChargement.innerHTML = '';
+
+          var message = document.createElement('div');
+          message.className = 'vide';
+          message.textContent =
+            'Le chargement de Guide a échoué. ' +
+            'Vérifie ta connexion et réessaie. ' +
+            'Détail : ' + erreur.message;
+
+          var bouton = document.createElement('button');
+          bouton.className = 'btn-principal';
+          bouton.textContent = 'Réessayer';
+
+          bouton.onclick = function () {
+            location.reload();
+          };
+
+          ecranChargement.appendChild(message);
+          ecranChargement.appendChild(bouton);
+        });
+    })();
+  </script>
+</body>
+</html>
