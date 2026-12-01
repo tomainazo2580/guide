@@ -1,4 +1,8 @@
 // ===== GUIDE - Déblocage par appareil, classe et matière =====
+// v2.02 (01/12/2026) : les codes de restauration marchent aussi pour les
+// mois PASSÉS récents (jusqu'à 6 mois en arrière). Avant, si l'élève payait
+// fin novembre et que Binou envoyait le code début décembre, le code était
+// refusé — c'est corrigé. Tout le reste est inchangé.
 // Accès premium : un an à partir de l'activation.
 // Code de restauration : jusqu'à la fin d'un mois précis.
 var GUIDE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -124,8 +128,10 @@ function activerCodeGuide(code, classeId, matiereId) {
   }
 
   // Code de restauration : jusqu'à la fin d'un mois précis.
+  // v2.02 : on scanne aussi les 6 mois passés (un code donné pour un
+  // mois qui vient de finir doit quand même marcher).
   var aujourdhui = new Date();
-  for (var m = 0; m <= 24; m++) {
+  for (var m = -6; m <= 24; m++) {
     var mois = new Date(
       aujourdhui.getFullYear(),
       aujourdhui.getMonth() + m,
@@ -148,6 +154,19 @@ function activerCodeGuide(code, classeId, matiereId) {
         59,
         59
       );
+      // v2.02 : un code dont le mois est DÉJÀ TERMINÉ ne débloque rien —
+      // on le refuse avec un message clair (avant : « code incorrect »,
+      // l'élève ne comprenait pas pourquoi).
+      if (fin.getTime() <= Date.now()) {
+        var jourFin = fin.getDate();
+        var moisFin = fin.getMonth() + 1;
+        return {
+          ok: false,
+          message: 'Ce code était valable jusqu\'au ' + jourFin + '/' +
+            moisFin + '/' + fin.getFullYear() + ', qui est passé. ' +
+            'Contacte-nous pour recevoir un nouveau code.'
+        };
+      }
       acces[cle] = { expiration: fin.getTime() };
       localStorage.setItem('guide_cles', JSON.stringify(acces));
       return { ok: true };
