@@ -1,7 +1,9 @@
 // ===== GUIDE - Moteur de l'application =====
+// v3.10 - reglages : mes acces premium, ID copiable, aide Tsiky,
+//         note « accès sur cet appareil » (venue du paywall), version affichée
 // v3.9 - accueil epure, matieres 2 lignes, vrai QR, accents dores
 
-var APP_VERSION = 'v3.9';
+var APP_VERSION = 'v3.10';
 
 var ecran = document.getElementById('ecran');
 
@@ -588,6 +590,94 @@ function afficherReglages() {
 
   var html = '<h2 class="titre-page">⚙️ Réglages</h2>';
 
+  // Styles réservés à cette page : tout passe par les variables, donc le
+  // mode sombre change les couleurs tout seul (les .bloc-texte des leçons
+  // ont une couleur fixe : on ne les utilise pas ici).
+  html += '<style>';
+  html += '.reg-carte { background: var(--carte); border: 1px solid var(--bordure); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }';
+  html += '.reg-ligne { display: flex; justify-content: space-between; align-items: center; gap: 10px; }';
+  html += '.reg-nom { font-weight: 700; font-size: 15px; color: var(--texte); }';
+  html += '.reg-date { font-size: 13px; font-weight: 700; color: #15803d; white-space: nowrap; }';
+  html += 'body.sombre .reg-date { color: #4ade80; }';
+  html += '.reg-vide { font-size: 14px; color: var(--texte); }';
+  html += '.reg-note { background: var(--carte); border: 1px solid var(--bordure); border-left: 4px solid #f59e0b; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.5; color: var(--texte); margin-bottom: 10px; }';
+  html += '.reg-id { font-size: 17px; font-weight: 800; letter-spacing: 1px; color: var(--texte); overflow-wrap: anywhere; }';
+  html += '.reg-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 12px; border-radius: 10px; border: none; background: #1e3a5f; color: #fff; font-size: 14px; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }';
+  html += '.reg-btn-secondaire { background: transparent; border: 1px solid var(--bordure); color: var(--texte); }';
+  html += '.reg-btns { display: flex; flex-wrap: wrap; gap: 8px; }';
+  html += '.reg-btns .reg-btn { flex: 1 1 130px; }';
+  html += '.reg-aide { font-size: 12px; line-height: 1.5; color: var(--texte-doux); margin-top: 7px; }';
+  html += '.reg-propos { font-size: 15px; line-height: 1.5; color: var(--texte); }';
+  html += '.reg-version { font-size: 12px; color: var(--texte-doux); margin-top: 6px; }';
+  html += '</style>';
+
+  // Mes accès premium : ce que l'élève a déjà débloqué, avec la date de fin.
+  html += '<h3 class="titre-section">Mes accès premium</h3>';
+
+  var acces = lireAccesGuide();
+  var lignes = '';
+  for (var i = 0; i < CLASSES.length; i++) {
+    var mats = MATIERES[CLASSES[i].id] || [];
+    for (var j = 0; j < mats.length; j++) {
+      var cle = CLASSES[i].id + '|' + mats[j].id;
+      var entree = acces[cle];
+      if (entree && typeof entree === 'object' &&
+          typeof entree.expiration === 'number' &&
+          Date.now() < entree.expiration) {
+        var fin = new Date(entree.expiration);
+        lignes += '<div class="reg-carte reg-ligne">' +
+          '<span class="reg-nom">' +
+          echapperHtml(nomMatiere(CLASSES[i].id, mats[j].id)) + ' — ' +
+          echapperHtml(nomClasse(CLASSES[i].id)) + '</span>' +
+          '<span class="reg-date">jusqu\'au ' +
+          fin.getDate() + '/' + (fin.getMonth() + 1) + '/' +
+          fin.getFullYear() + '</span></div>';
+      }
+    }
+  }
+  if (lignes) {
+    html += lignes;
+  } else {
+    html += '<div class="reg-carte">';
+    html += '<div class="reg-vide">Aucun accès pour le moment.</div>';
+    html += '<div class="reg-aide">Touche une matière verrouillée 🔒 ';
+    html += 'pour voir le prix et demander un accès.</div>';
+    html += '</div>';
+  }
+  html += '<div class="reg-note">⚠️ <strong>Important :</strong> tes accès ';
+  html += 'sont enregistrés sur cet appareil. Si tu effaces les données du ';
+  html += 'navigateur ou de l\'application, tu peux les perdre. ';
+  html += 'Écris-nous si cela arrive : on te donne un code de restauration.</div>';
+
+  // Ton identifiant : l'élève le retrouve ici sans passer par le paiement.
+  var id = obtenirIdAppareil();
+  html += '<h3 class="titre-section">Ton identifiant</h3>';
+  html += '<div class="reg-carte reg-ligne">';
+  html += '<span class="reg-id" id="reg-id">' + echapperHtml(id) + '</span>';
+  html += '<button class="reg-btn" type="button" id="reg-copier" ';
+  html += 'onclick="copierIdReglages(this)">Copier</button>';
+  html += '</div>';
+  html += '<div class="reg-aide">C\'est ton code personnel dans Guide. ';
+  html += 'Envoie-le avec ta demande quand tu paies un accès.</div>';
+
+  // Aide : Tsiky d'abord — la discussion reste enregistrée longtemps,
+  // contrairement à un SMS qui peut s'effacer.
+  html += '<h3 class="titre-section">Besoin d\'aide ?</h3>';
+  html += '<div class="reg-carte">';
+  html += '<div class="reg-btns">';
+  html += '<a class="reg-btn" ';
+  html += 'href="https://tomainazo2580.github.io/tsiky/" ';
+  html += 'target="_blank" rel="noopener">💬 Écrire sur Tsiky</a>';
+  html += '<a class="reg-btn reg-btn-secondaire" ';
+  html += 'href="sms:0343994907">📩 SMS au 034 39 949 07</a>';
+  html += '</div>';
+  html += '<div class="reg-aide">Numéro : 034 39 949 07. ';
+  html += 'Sur Tsiky, la discussion reste enregistrée : tu pourras ';
+  html += 'toujours y retrouver ton code, même des mois plus tard.</div>';
+  html += '</div>';
+
+  // Affichage.
+  html += '<h3 class="titre-section">Affichage</h3>';
   html += '<div class="reglage-ligne">';
   html += '<span>🌙 Mode sombre</span>';
   html += '<button class="switch' + (sombre ? ' on' : '') + '" ';
@@ -597,14 +687,42 @@ function afficherReglages() {
   html += '<span class="switch-pastille"></span>';
   html += '</button></div>';
 
+  // À propos : la version aide à vérifier un téléphone d'élève.
   html += '<h3 class="titre-section">ℹ️ À propos</h3>';
-  html += '<div class="bloc bloc-definition">';
-  html += '<div class="bloc-texte">';
+  html += '<div class="reg-carte reg-propos">';
   html += '<strong>Guide</strong> — Leçons et exercices corrigés, ';
   html += 'de la 6e à la Terminale.';
-  html += '</div></div>';
+  html += '<div class="reg-version">Guide ' + APP_VERSION + '</div>';
+  html += '</div>';
 
   afficher(html);
+}
+
+// Copie l'identifiant depuis les réglages (clipboard + repli ancien).
+function copierIdReglages(bouton) {
+  var texte = document.getElementById('reg-id').textContent;
+  function fait(ok) {
+    bouton.textContent = ok ? '✓ Copié' : 'Copie impossible';
+    setTimeout(function () {
+      bouton.textContent = 'Copier';
+    }, 1600);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(texte).then(function () {
+      fait(true);
+    }, function () {
+      fait(false);
+    });
+  } else {
+    var champ = document.createElement('textarea');
+    champ.value = texte;
+    document.body.appendChild(champ);
+    champ.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(champ);
+    fait(ok);
+  }
 }
 // ---------- Utilitaires ----------
 function afficher(html) {

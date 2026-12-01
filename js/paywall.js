@@ -1,4 +1,9 @@
 // ===== GUIDE — Paywall et filtre des examens =====
+// v3.03 (01/12/2026) : le paywall passe de 3 cartes à 2 — paie + demande
+// réunies en une seule carte, Tsiky en PREMIER bouton (la discussion reste
+// enregistrée : l'élève retrouvera toujours son code, un SMS peut s'effacer),
+// note « Important » déplacée dans les Réglages. Prix, numéros, SMS pré-rempli
+// et activation : inchangés.
 
 (function () {
   // Fonctions existantes conservées pour ajouter les contrôles.
@@ -196,8 +201,10 @@
     html += 'text-decoration: none;';
     html += '}';
 
-    html += '.paiement-lien-tsiky {';
-    html += 'background: #166534;';
+    html += '.paiement-lien-secondaire {';
+    html += 'background: transparent;';
+    html += 'border: 1px solid var(--bordure, #cbd5e1);';
+    html += 'color: var(--texte, #1e293b);';
     html += '}';
 
     html += '.paiement-aide {';
@@ -243,17 +250,6 @@
     html += 'margin-top: 9px;';
     html += '}';
 
-    html += '.paiement-avertissement {';
-    html += 'font-size: 12px;';
-    html += 'line-height: 1.45;';
-    html += 'color: var(--texte, #1e293b);';
-    html += 'background: var(--carte, #fff);';
-    html += 'border: 1px solid var(--bordure, #e2e8f0);';
-    html += 'border-left: 4px solid #f59e0b;';
-    html += 'border-radius: 10px;';
-    html += 'padding: 10px 12px;';
-    html += '}';
-
     html += '</style>';
 
     html += '<button class="retour" onclick="afficherChapitres(\'' +
@@ -276,11 +272,13 @@
     html += '</div>';
     html += '</div>';
 
-    // Étape 1 : paiement.
+    // Étape 1 : paie, puis envoie ta demande — une seule carte.
+    // Tsiky en PREMIER bouton : la discussion reste enregistrée longtemps
+    // (l'élève retrouvera toujours son code), un SMS peut s'effacer.
     html += '<div class="paiement-carte">';
     html += '<div class="paiement-etape">';
     html += '<span class="paiement-numero-etape">1</span>';
-    html += '<span>Effectue le paiement</span>';
+    html += '<span>Paie, puis envoie ta demande</span>';
     html += '</div>';
 
     html += '<div class="paiement-beneficiaire">';
@@ -292,17 +290,9 @@
     html += '<span class="paiement-numero">033 16 443 49</span>';
     html += '<span class="paiement-numero">032 24 159 98</span>';
     html += '</div>';
-    html += '</div>';
 
-    // Étape 2 : demande d'activation.
-    html += '<div class="paiement-carte">';
-    html += '<div class="paiement-etape">';
-    html += '<span class="paiement-numero-etape">2</span>';
-    html += '<span>Envoie ta demande</span>';
-    html += '</div>';
-
-    html += '<div class="paiement-texte">';
-    html += 'Envoie ton ID, ta classe, ta matière et ';
+    html += '<div class="paiement-texte" style="margin-top:10px">';
+    html += 'Ensuite, envoie ton ID, ta classe, ta matière et ';
     html += 'la référence du paiement.';
     html += '</div>';
 
@@ -312,31 +302,34 @@
 
     html += '<div class="paiement-liens">';
 
-    html += '<a class="paiement-lien" href="sms:0343994907?body=' +
-      encodeURIComponent(texteSms) + '">📩 Envoyer un SMS</a>';
-
-    html += '<a class="paiement-lien paiement-lien-tsiky" ';
+    html += '<a class="paiement-lien" ';
     html += 'href="https://tomainazo2580.github.io/tsiky/" ';
     html += 'target="_blank" rel="noopener">💬 Ouvrir Tsiky</a>';
+
+    html += '<a class="paiement-lien paiement-lien-secondaire" ';
+    html += 'href="sms:0343994907?body=' +
+      encodeURIComponent(texteSms) + '">📩 Envoyer un SMS</a>';
 
     html += '</div>';
 
     html += '<div class="paiement-aide">';
-    html += 'Sur Tsiky, recherche le 034 39 949 07. ';
-    html += 'Le SMS contient déjà ton ID, ta classe et ta matière : ';
-    html += 'ajoute la référence du paiement avant de l’envoyer.';
+    html += 'Sur Tsiky, écris au 034 39 949 07. Ton code te reviendra ';
+    html += 'dans cette même discussion : elle reste enregistrée, ';
+    html += 'tu pourras toujours y retrouver ton code. ';
+    html += 'Un SMS au même numéro marche aussi, mais il peut s’effacer.';
     html += '</div>';
     html += '</div>';
 
-    // Étape 3 : activation.
+    // Étape 2 : activation.
     html += '<div class="paiement-carte">';
     html += '<div class="paiement-etape">';
-    html += '<span class="paiement-numero-etape">3</span>';
+    html += '<span class="paiement-numero-etape">2</span>';
     html += '<span>Active ton accès</span>';
     html += '</div>';
 
     html += '<div class="paiement-texte">';
-    html += 'Après vérification du paiement, tu recevras un code.';
+    html += 'Après vérification du paiement, tu recevras un code ';
+    html += 'dans la discussion Tsiky (ou par SMS).';
     html += '</div>';
 
     html += '<label class="paiement-label" for="code-deblocage" ';
@@ -353,14 +346,6 @@
     html += 'onclick="validerCodePaiement(\'' +
       classeId + '\',\'' + matiereId + '\')">Débloquer</button>';
 
-    html += '</div>';
-
-    // Avertissement conservé et toujours visible.
-    html += '<div class="paiement-avertissement">';
-    html += '⚠️ <strong>Important :</strong> ton accès est enregistré ';
-    html += 'sur cet appareil. Si tu effaces les données du navigateur ';
-    html += 'ou de l’application, tu peux perdre ton accès. ';
-    html += 'Contacte-nous si cela arrive.';
     html += '</div>';
 
     html += '</div>';
