@@ -1,2289 +1,276 @@
 <!DOCTYPE html>
-<!-- Tsiky v34 — REMPLACE CE FICHIER EN ENTIER sur GitHub (branche main).
-     Vérification après publication : le bas de l'app doit afficher « Tsiky v34 ».
-     v34 : DÉCISION DE BINOU — L'APP RESTE SÉRIEUSE. 1) LES JEUX SONT
-     RETIRÉS (« trop enfantin ») : plus de bouton 🎮 dans le chat, plus de
-     plateaux ; les vieilles invitations restent dans le chat comme une
-     petite note grise. La table jeux_tsiky reste dans Supabase mais ne
-     sert plus — elle ne gêne rien. 2) L'ACCUEIL REPREND SON STYLE : les
-     réglages (Notifications, Partager QR, Mot de passe) quittent l'accueil
-     et vivent dans UNE fenêtre « ⚙️ Réglages » ouverte par un seul bouton
-     (idée de Binou : « les partage et cie dans une nouvelle fenêtre »).
-     3) NOUVEAU BOUTON « 📘 GUIDE » à côté de Annonces — RETOUR DE BINOU :
-     couleur BLEU MARINE (le dégradé de l'en-tête du Guide de Binou,
-     #1e3a5f → #2b4f7c) pour bien distinguer les deux boutons, Annonces
-     reste orange. Étiquette NOUVEAU à auto-effacement 21 jours.
-     Il ouvre le Guide dans un NOUVEL ONGLET (décision du 01/12 : le
-     chargement du Guide est encore lourd, on remettra l'incrustation
-     dans Tsiky quand il sera allégé).
-     AUCUN nouveau SQL à coller : tout est déjà en place côté Supabase.
-     v33 : L'ACCUEIL ALLÉGÉ (tuiles) — remplacé en v34 par la fenêtre
-     Réglages, choix de Binou qui préfère les boutons simples.
-     v32 : LES JEUX DANS LE CHAT (retirés en v34). Un bouton manette 🎮
-     dans la barre d'écriture du chat : choisis Morpion, Puissance 4 ou
-     Pierre-Feuille-Ciseaux. L'invitation part comme un message normal du
-     chat (une carte 🎮 cliquable) ; le plateau s'ouvre en plein écran et
-     se redessine TOUT SEUL quand l'ami joue (temps réel). Morpion et
-     Puissance 4 : tour par tour. Pierre-Feuille-Ciseaux : les deux
-     joueurs choisissent à chaque manche, la première à 2 points gagne.
-     Bouton « Revanche » à la fin, « Abandonner » en cours de partie.
-     Les coups passent par des fonctions serveur (bloc SQL « JEUX-v1 » :
-     table jeux_tsiky, règle du suffixe _tsiky) qui vérifient le tour, la
-     légalité et le gagnant — personne ne peut tricher. Notifications push
-     « c'est ton tour ! » réutilisées telles quelles (v30.4).
-     SANS le bloc SQL JEUX-v1 : tout le reste marche exactement comme
-     v31.1 ; le bouton 🎮 affiche une erreur claire jusqu'à ce que le SQL
-     soit collé.
-     v31.1 : LE BOUTON ANNONCES ATTIRE L'ŒIL (retour de Binou — « changer la
-     couleur du bouton parce que c'est nouveau »). Couleur MARCHÉ : orange vif
-     (la couleur des étals et d'Orange Money), différente de tous les autres
-     boutons bleus, avec une petite étiquette « NOUVEAU » blanche qui pulse
-     doucement. L'étiquette s'efface TOUTE SEULE après 21 jours sur chaque
-     téléphone (rien à retoucher dans le code ensuite). Bonus : la photo d'une
-     annonce est compressée à 800 px (comme les photos du chat) au lieu de
-     400 px — les articles se voient bien. Aucun changement côté Supabase : le
-     bloc SQL v31 déjà collé reste exactement le bon.
-     v31 : ANNONCES — le prélude du Marché (idée de Binou). Nouveau bouton
-     « 🛒 Annonces » sur l'accueil : chaque membre peut publier une petite
-     annonce GRATUITE (titre, description, prix facultatif en Ariary, photo
-     facultative), visible 3 JOURS, renouvelable en 1 clic (elle repart pour
-     3 jours et remonte en haut de la liste), 3 annonces actives maximum par
-     membre — la limite et les dates sont appliquées CÔTÉ SERVEUR (bloc SQL
-     v31 : table « annonces_tsiky » + fonctions publier_annonce_tsiky /
-     renouveler_annonce_tsiky). Sur chaque annonce d'un autre : bouton
-     « 💬 Discuter avec le vendeur » qui ouvre la conversation Tsiky avec le
-     message déjà écrit — la boucle annonce → chat → rendez-vous au comptoir.
-     ATTENTION au nom : « annonces_tsiky » est la table des annonces membres ;
-     « annonces » (sans _tsiky) est la table des BANDEAUX PUBLICITAIRES de
-     l'app — on ne la touche jamais. SANS le bloc SQL v31 : tout le reste
-     marche exactement comme v30.4 ; le bouton Annonces affiche une erreur
-     claire jusqu'à ce que le SQL soit collé.
-     v30.4 : NOTIFICATIONS APP FERMÉE + ACCUSÉ DE LECTURE (demande de Binou,
-     « comme Facebook et WhatsApp »). 1) NOTIFICATIONS : bouton « 🔔 Notifi-
-     cations » sur l'accueil — s'il est activé, un message reçu quand l'app
-     est FERMÉE fait vibrer le téléphone et affiche « Tsiky — Pseudo ». Pas
-     de serveur : c'est l'EXPÉDITEUR qui sonne le destinataire (chiffrement
-     Web Push standard + identité VAPID de Tsiky, clés P-256 en bas de page).
-     Si l'app est déjà ouverte à l'écran, aucune notification (comme
-     WhatsApp). Nécessite le bloc SQL v30.4 dans Supabase (table
-     push_subscriptions) — sans lui, Tsiky marche exactement comme avant.
-     2) LU : petit « ✓ » (envoyé) / « ✓✓ » (lu) sous mes messages ; quand
-     l'ami ouvre la discussion, le ✓ devient ✓✓ — en direct via le canal
-     temps réel déjà présent. Nécessite le même bloc SQL (colonne lu).
-     SANS le bloc SQL : tout le reste fonctionne exactement comme v30.3.
-     v30.3 : PHOTOS MULTIPLES (demande de Binou) — dans « Joindre un fichier »,
-     « Choisir dans la galerie » permet de sélectionner PLUSIEURS photos d'un
-     coup (5 maximum, pour ménager les réseaux lents et les forfaits). Chaque
-     photo part dans SA bulle, l'une après l'autre, avec un suivi lisible :
-     « Photo 2/3 — envoi… essai 1/3 · 42 % ». Une photo qui échoue n'empêche
-     PAS les suivantes : à la fin, le message dit exactement laquelle
-     réessayer (les autres sont déjà parties). La photo prise avec la caméra
-     reste une seule à la fois, comme un vrai appareil photo. Rien à changer
-     côté Supabase.
-     v30.2 : BOUTONS HARMONISÉS (retour de Binou, captures 15h32) — « Inviter
-     un ami » tient sur UNE ligne comme les autres ; menus déroulants (« Où
-     la publier ? ») aux mêmes dimensions que les champs.
-     v30.1 : FINITIONS DU QUOTIDIEN (choisies avec Binou). 1) « Inviter un ami »
-     ouvre une petite fenêtre Tsiky : le message d'invitation est affiché EN
-     CLAIR avec un bouton « Copier le message » qui marche PARTOUT — Facebook
-     jette le texte pré-écrit quand on partage vers une publication (anti-spam
-     de chez eux) ; désormais on copie, on colle soi-même, rien ne se perd.
-     2) Sonnerie « discrète mais entendue » (calibrage exact demandé par Binou)
-     : double pulsation tuc-tuc + son 2 notes à ~2× le volume d'avant, doux.
-     3) Porte de secours MOT DE PASSE : lien « Mot de passe oublié ? » sur
-     l'écran de connexion, bouton « Changer mon mot de passe » sur l'accueil
-     (chacun change le sien), et pour l'admin une fenêtre de réinitialisation
-     (via une petite fonction serveur à déployer UNE fois — le mot de passe
-     d'un autre compte ne se change JAMAIS depuis le navigateur).
-     4) Discussion PLEINE HAUTEUR (la moitié vide d'en bas disparaît), ligne
-     d'écriture agrandie : vraie zone de texte multi-lignes qui grandit toute
-     seule, boutons 📎/➤ remplacés par des icônes SVG propres, heure 11px,
-     bulles plus aérées.
-     v30 : CROISSANCE (objectif : grandir avant la suite de la roadmap).
-     1) Bouton « Inviter un ami 🎁 » : 1 touche → la feuille de partage du
-     téléphone s'ouvre avec le message d'invitation DÉJÀ ÉCRIT + le lien de
-     l'app. Partage système indisponible ? Le message est copié, prêt à
-     coller. 2) Badge « ⭐ Membre fondateur · N° x sur 100 » pour les 100
-     premiers inscrits (rang calculé sur la date de création du profil ; si
-     le calcul échoue, le badge disparaît en silence — jamais de blocage).
-     v28 : ENVOIS SUR RÉSEAU DIFFICILE (l'indice du PDF de 2 Mo). 1) PROGRESSION
-     RÉELLE pendant l'envoi : « essai 1/3 · 42 % · 0,8/2 Mo » — avant, un simple
-     compteur de secondes, impossible de savoir si ça avançait vraiment.
-     2) Temps d'envoi ADAPTÉ À LA TAILLE : 45 s + 1 min par Mo au-delà du premier
-     (un PDF de 2 Mo dispose de 2 min 45 par essai au lieu de 45 s — sur un
-     réseau qui rame, les gros fichiers n'étaient plus condamnés d'avance).
-     3) Connexion MORTE détectée en 30 s sans octet passé → réessai immédiat au
-     lieu d'attendre la fin du délai. 4) Bouton « Diagnostic » en bas : teste la
-     connexion, le serveur, le stockage puis un VRAI envoi de 5 Ko — dit
-     précisément où ça bloque (capture d'écran au développeur en cas de souci).
-     5) Vérification de nouvelle version au retour sur l'app + chaque minute
-     (jamais pendant un envoi) — même laissée ouverte, l'app se met à jour.
-     6) Historique plafonné (500 derniers messages par discussion, liste des
-     discussions légère) — le téléphone reste rapide après des mois d'usage.
-     7) Noms de documents PDF nettoyés (plus d'espaces dans les liens).
-     v27 : mise à jour automatique, compression blindée, anti double-envoi,
-     erreurs en français partout, moteur supabase-js épinglé.
-     v26 : filet global fetchFiable (30 s base/auth, 75 s fichiers).
-     v25 : uploads réparés — rejets rattrapés, progression par essai.
-     Pubs : EMPLACEMENT choisi à la création + rotation quotidienne par espace.
-     Apparence des bandeaux : style v20 (photo + titre + message + bouton Découvrir). -->
-<html lang="fr" data-theme="jour">
+<html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
-<title>Tsiky</title>
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#d9e4f2">
-<style>
-  :root, [data-theme="jour"] {
-    --fond: #d9e4f2;
-    --carte: #edf3fa;
-    --champ: #f8fbff;
-    --texte: #1e293b;
-    --texte2: #5b6b82;
-    --bordure: #bccfe6;
-    --primaire: #2f5fc4;
-    --secondaire: #dbe6f3;
-    --bulleMoi: #2f5fc4;
-    --bulleAutre: #d7e3f2;
-    --erreur: #c92a2a;
-    --ok: #2b8a3e;
-    --banFond: #fdf6d8;
-    --banBord: #ead98a;
-    --banTxt: #6b5416;
-    --ligneCahier: rgba(47, 95, 196, 0.08);
-  }
-  [data-theme="nuit"] {
-    --fond: #0f172a;
-    --carte: #1c2740;
-    --champ: #131d33;
-    --texte: #e2e8f0;
-    --texte2: #93a5be;
-    --bordure: #33415c;
-    --primaire: #4a7de0;
-    --secondaire: #2a3a5c;
-    --bulleMoi: #3563c2;
-    --bulleAutre: #2a3a5c;
-    --erreur: #ff8787;
-    --ok: #69db7c;
-    --banFond: #33290d;
-    --banBord: #6b5416;
-    --banTxt: #f3d98a;
-    --ligneCahier: rgba(255, 255, 255, 0.05);
-  }
-  [data-theme="foret"] {
-    --fond: #dfe9e2;
-    --carte: #ecf3ee;
-    --champ: #f7fbf8;
-    --texte: #1d2b22;
-    --texte2: #5c6f62;
-    --bordure: #bfd2c5;
-    --primaire: #2e7d4f;
-    --secondaire: #d9e8dd;
-    --bulleMoi: #2e7d4f;
-    --bulleAutre: #dcebe1;
-    --erreur: #c92a2a;
-    --ok: #2b8a3e;
-    --banFond: #fdf6d8;
-    --banBord: #ead98a;
-    --banTxt: #6b5416;
-    --ligneCahier: rgba(46, 125, 79, 0.09);
-  }
-  [data-theme="sepia"] {
-    --fond: #f0e6d6;
-    --carte: #f8f0e3;
-    --champ: #fbf6ec;
-    --texte: #3d3226;
-    --texte2: #7a6b56;
-    --bordure: #d8c8ae;
-    --primaire: #b06a35;
-    --secondaire: #ecdfc9;
-    --bulleMoi: #b06a35;
-    --bulleAutre: #eee2cc;
-    --erreur: #c92a2a;
-    --ok: #2b8a3e;
-    --banFond: #fdf6d8;
-    --banBord: #ead98a;
-    --banTxt: #6b5416;
-    --ligneCahier: rgba(176, 106, 53, 0.10);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: system-ui, sans-serif; background: var(--fond); color: var(--texte); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; padding-bottom: 48px; transition: background .25s, color .25s; }
-  /* v29 : sur les petits écrans, le contenu part du HAUT et réserve 64px pour le
-     pied de page — avant, le bouton « Créer mon compte » pouvait passer SOUS le
-     pied de page et le clic n'atteignait pas le bouton (vu au test réel). */
-  @media (max-height: 720px) { body { align-items: flex-start; padding-bottom: 64px; } .zone-msgs { height: calc(100vh - 221px); height: calc(100dvh - 221px); } }
-  .card { background: var(--carte); border-radius: 16px; padding: 24px; width: 100%; max-width: 380px; box-shadow: 0 4px 20px rgba(0,0,0,.10); }
-  h1 { color: var(--primaire); text-align: center; margin-bottom: 4px; font-size: 26px; }
-  h2 { color: var(--primaire); font-size: 17px; margin-top: 20px; }
-  .sous { text-align: center; color: var(--texte2); font-size: 14px; margin-bottom: 16px; }
-  label { display: block; font-size: 13px; color: var(--texte); margin: 12px 0 4px; font-weight: 600; }
-  input, textarea, select { width: 100%; padding: 12px; border: 1px solid var(--bordure); border-radius: 10px; font-size: 16px; font-family: inherit; background: var(--champ); color: var(--texte); }
-  textarea { min-height: 70px; resize: vertical; }
-  button { width: 100%; margin-top: 14px; padding: 13px; border: none; border-radius: 10px; background: var(--primaire); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
-  button.secondaire { background: var(--secondaire); color: var(--texte); }
-  button.mini { width: auto; padding: 7px 12px; font-size: 13px; margin: 0; }
-  .erreur { color: var(--erreur); font-size: 14px; margin-top: 10px; text-align: center; }
-  .info { color: var(--ok); font-size: 14px; margin-top: 10px; text-align: center; }
-  .centre { text-align: center; margin: 10px 0; }
-  .avatar, .rond { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; }
-  .rond { background: var(--bulleAutre); color: var(--primaire); display: inline-flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 800; }
-  .btnModifPhoto { background: var(--secondaire); color: var(--texte); font-weight: 600; font-size: 13px; padding: 7px 14px; margin-top: 8px; width: auto; display: inline-block; border-radius: 99px; }
-  .numero { text-align: center; color: var(--texte2); font-size: 14px; background: var(--champ); border-radius: 10px; padding: 8px; margin: 10px 0; }
-  .annonce { border: 1px solid var(--bordure); border-radius: 12px; padding: 12px; margin-top: 10px; }
-  .annonce h3 { font-size: 15px; color: var(--primaire); }
-  .annonce p { font-size: 13px; color: var(--texte2); margin: 4px 0; }
-  .ligne { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
-  .badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px; }
-  .on { background: rgba(43,138,62,.18); color: var(--ok); }
-  .off { background: rgba(201,42,42,.15); color: var(--erreur); }
-  /* v30 : badge des 100 premiers inscrits (or, lisible dans les 2 thèmes) */
-  .badgeFondateur { display: inline-block; margin: 2px 0 6px; padding: 4px 14px; border-radius: 99px; background: rgba(240,180,41,.20); border: 1px solid rgba(240,180,41,.65); color: #8a6a10; font-weight: 700; font-size: 12px; }
-  [data-theme="nuit"] .badgeFondateur { background: rgba(240,180,41,.14); color: #f3d98a; }
-  .voile { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 99; }
-  .popup { background: var(--carte); color: var(--texte); border-radius: 16px; padding: 20px; width: 100%; max-width: 330px; position: relative; text-align: center; max-height: 88vh; overflow-y: auto; }
-  .imgPub { height: 30vh; border-radius: 10px; overflow: hidden; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; background: var(--champ); }
-  .imgPub img { width: 100%; height: 100%; object-fit: cover; }
-  .btnLienPub { display: block; margin-top: 14px; padding: 13px; border-radius: 10px; background: var(--primaire); color: #fff; font-size: 16px; font-weight: 700; text-align: center; text-decoration: none; }
-  .croix { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; background: var(--champ); color: var(--texte2); font-size: 15px; padding: 0; margin: 0; }
-  .entete { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--bordure); }
-  .entete img, .rond-p { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
-  .rond-p { background: var(--bulleAutre); color: var(--primaire); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; }
-  .entete .nom { flex: 1; font-weight: 700; color: var(--texte); }
-  .retour { background: none; font-size: 22px; padding: 0; margin: 0; width: auto; color: var(--primaire); }
-  .btnBloc { background: rgba(201, 42, 42, .12); font-size: 24px; padding: 4px 12px; margin: 0; width: auto; border-radius: 99px; color: var(--primaire); }
-  /* v30.1 : discussion PLEINE HAUTEUR — la zone prend tout l'écran utile
-     (100dvh suit la hauteur réelle : quand le clavier s'ouvre, elle rétrécit
-     et la barre d'envoi reste visible, comme sur WhatsApp). Fini la fenêtre
-     qui s'arrête à la moitié de l'écran. */
-  .zone-msgs { height: calc(100vh - 205px); height: calc(100dvh - 205px); min-height: 220px; overflow-y: auto; padding: 12px 2px; display: flex; flex-direction: column; gap: 8px; background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, var(--ligneCahier) 27px, var(--ligneCahier) 28px); }
-  .bulle { max-width: 80%; padding: 11px 14px; border-radius: 14px; font-size: 15px; word-wrap: break-word; }
-  .bulle.autre { background: var(--bulleAutre); color: var(--texte); align-self: flex-start; border-bottom-left-radius: 4px; }
-  .bulle.moi { background: var(--bulleMoi); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
-  .bulle img { max-width: 100%; border-radius: 10px; display: block; margin-bottom: 4px; cursor: zoom-in; }
-  .docLien { display: inline-block; max-width: 100%; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.15); color: #fff; font-weight: 600; text-decoration: none; word-break: break-all; font-size: 14px; }
-  .bulle.autre .docLien { background: rgba(0,0,0,.06); color: var(--texte); }
-  .heure { font-size: 11px; opacity: .75; text-align: right; margin-top: 3px; }
-  /* v30.4 : accusé de lecture ✓ envoyé / ✓✓ lu (sur mes bulles uniquement) */
-  .etatLu { font-size: 10px; letter-spacing: -1px; margin-left: 2px; }
-  .etatLu.lu { opacity: 1; color: #bfe3ff; }
-  .barre-envoi { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
-  .barre-envoi input, .barre-envoi textarea { flex: 1; }
-  .barre-envoi button { width: auto; margin: 0; padding: 12px 14px; display: flex; align-items: center; justify-content: center; }
-  .barre-envoi svg { display: block; }
-  .contact-item { display: flex; align-items: center; gap: 12px; padding: 12px 6px; border-bottom: 1px solid var(--bordure); cursor: pointer; }
-  .contact-item img, .contact-item .rond-p { width: 46px; height: 46px; }
-  .contact-item .infos { flex: 1; }
-  .contact-item .nom2 { font-weight: 700; color: var(--texte); font-size: 15px; }
-  .contact-item .tel2 { font-size: 12px; color: var(--texte2); }
-  .pastille { display: inline-block; min-width: 22px; padding: 2px 7px; margin-left: 6px; border-radius: 99px; background: #e03131; color: #fff; font-size: 12px; font-weight: 700; text-align: center; }
-  #banniereInstall { background: var(--banFond); border: 1px solid var(--banBord); border-radius: 12px; padding: 12px; margin: 0 0 16px; display: flex; align-items: center; gap: 8px; position: relative; }
-  #banniereInstall .txt { flex: 1; font-size: 14px; color: var(--banTxt); }
-  #banniereInstall button { width: auto; margin: 0; padding: 9px 16px; font-size: 14px; }
-  #banniereInstall .croixBan { position: static; width: 30px; height: 30px; padding: 0; font-size: 13px; background: transparent; color: var(--banTxt); }
-  #qrBox { display: flex; justify-content: center; padding: 12px; background: #fff; border-radius: 12px; border: 1px solid var(--bordure); margin: 12px 0; }
-  #qrBox img, #qrBox canvas { width: 240px !important; height: 240px !important; }
-  .lienApp { font-size: 12px; color: var(--texte2); word-break: break-all; margin-bottom: 12px; }
-  #footer { position: fixed; bottom: 0; left: 0; right: 0; text-align: center; padding: 11px; font-size: 12px; color: var(--texte2); background: var(--fond); z-index: 96; }
-  #footer a { color: var(--primaire); cursor: pointer; font-weight: 600; }
-  .zonePub { display: none; margin: 0 0 14px; }
-  .bannierePub { background: var(--champ); border: 1px solid var(--bordure); border-radius: 12px; padding: 10px; text-align: center; }
-  .imgBanPub { height: 20vh; min-height: 110px; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #fff; margin-bottom: 8px; }
-  .imgBanPub img { width: 100%; height: 100%; object-fit: cover; }
-  .bannierePub h3 { font-size: 15px; color: var(--primaire); }
-  .bannierePub p { font-size: 13px; color: var(--texte2); margin: 4px 0 8px; }
-  .bannierePub .btnLienPub { margin-top: 6px; padding: 10px; font-size: 14px; }
-  .zoomVoile { position: fixed; inset: 0; background: rgba(5,10,20,.92); display: flex; align-items: center; justify-content: center; z-index: 200; cursor: zoom-out; }
-  .zoomVoile img { max-width: 94vw; max-height: 84vh; object-fit: contain; border-radius: 10px; }
-  .clicPhoto { cursor: zoom-in; }
-  .astucePhoto { text-align: center; font-size: 12px; color: var(--texte2); margin-top: 6px; }
-  /* ---- v30.1 : invitation anti-Facebook + porte mot de passe ---- */
-  .msgInvit { background: var(--champ); border: 1px dashed var(--bordure); border-radius: 10px; padding: 10px 12px; font-size: 14px; line-height: 1.5; margin-bottom: 2px; text-align: left; user-select: all; -webkit-user-select: all; }
-  .astuceInvit { font-size: 12px; line-height: 1.5; background: var(--banFond); border: 1px solid var(--banBord); color: var(--banTxt); border-radius: 10px; padding: 8px 10px; margin-top: 12px; text-align: left; }
-  .oubliLien { text-align: center; margin-top: 14px; font-size: 14px; }
-  .oubliLien a { color: var(--primaire); font-weight: 700; cursor: pointer; text-decoration: underline; }
-  /* ---- v31 : ANNONCES (prélude du Marché) ---- */
-  .annRegle { font-size: 12px; line-height: 1.5; background: var(--banFond); border: 1px solid var(--banBord); color: var(--banTxt); border-radius: 10px; padding: 8px 10px; margin: 12px 0 0; text-align: center; }
-  .annCarte { display: flex; align-items: center; gap: 12px; background: var(--champ); border: 1px solid var(--bordure); border-radius: 12px; padding: 10px 12px; margin-top: 10px; cursor: pointer; }
-  .annCarte .ph { width: 58px; height: 58px; border-radius: 10px; background: var(--secondaire); display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; overflow: hidden; }
-  .annCarte .ph img { width: 100%; height: 100%; object-fit: cover; }
-  .annCarte .inf { flex: 1; min-width: 0; }
-  .annCarte .titre { font-weight: 700; font-size: 15px; color: var(--texte); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .annCarte .prix { font-size: 14px; font-weight: 800; color: var(--primaire); margin-top: 2px; }
-  .annCarte .qui { font-size: 12px; color: var(--texte2); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .annReste { flex-shrink: 0; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 99px; background: rgba(240,180,41,.18); color: #8a6a10; }
-  [data-theme="nuit"] .annReste { background: rgba(240,180,41,.12); color: #f3d98a; }
-  .annPhotoZ { height: 200px; background: var(--champ); border: 1px solid var(--bordure); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 64px; overflow: hidden; margin-top: 12px; }
-  .annPhotoZ img { width: 100%; height: 100%; object-fit: cover; }
-  .annTitreD { font-size: 20px; font-weight: 800; color: var(--texte); margin-top: 12px; line-height: 1.25; }
-  .annPrixD { font-size: 22px; font-weight: 800; color: var(--primaire); margin-top: 4px; }
-  .annDesc { font-size: 14px; color: var(--texte); line-height: 1.55; margin-top: 8px; white-space: pre-wrap; word-break: break-word; }
-  .annVendeur { display: flex; align-items: center; gap: 10px; background: var(--champ); border: 1px solid var(--bordure); border-radius: 12px; padding: 10px 12px; margin-top: 12px; }
-  .annVendeur img, .annVendeur .rond-p { width: 40px; height: 40px; }
-  .annVendeur b { font-size: 14px; color: var(--texte); }
-  .annVendeur small { display: block; font-size: 12px; color: var(--texte2); margin-top: 2px; }
-  .annTiming { text-align: center; font-size: 12px; color: var(--texte2); margin-top: 10px; }
-  .annMsgPre { font-size: 12px; color: var(--texte2); text-align: center; margin-top: 8px; background: var(--champ); border-radius: 8px; padding: 7px 9px; }
-  /* ---- v31.1 : le bouton Annonces en couleur MARCHÉ (retour de Binou :
-     « c'est nouveau, il doit attirer le regard ») — orange vif, différent de
-     tous les autres boutons, lisible dans les 4 thèmes. ---- */
-  #btnAnnonces {
-    background: linear-gradient(135deg, #f59f00, #e8590c);
-    color: #fff;
-    text-shadow: 0 1px 2px rgba(0,0,0,.18);
-    box-shadow: 0 3px 12px rgba(232,89,12,.38);
-    padding: 14px;
-    font-weight: 800;
-  }
-  /* ---- v34 : le bouton Guide porte la couleur du Guide lui-même :
-     le dégradé bleu marine de son en-tête (#1e3a5f → #2b4f7c). Chaque
-     grande porte a sa couleur : Annonces = orange marché, Guide = marine. ---- */
-  #btnGuide {
-    background: linear-gradient(135deg, #1e3a5f, #2b4f7c);
-    color: #fff;
-    text-shadow: 0 1px 2px rgba(0,0,0,.18);
-    box-shadow: 0 3px 12px rgba(30,58,95,.42);
-    padding: 14px;
-    font-weight: 800;
-  }
-  .chipNouveau { display: inline-block; margin-left: 7px; padding: 2px 8px; border-radius: 99px; background: #fff; color: #d9480f; font-size: 10px; font-weight: 800; letter-spacing: .6px; vertical-align: middle; animation: pulseNouveau 1.8s ease-in-out infinite; }
-  #btnGuide .chipNouveau { color: #1e3a5f; }
-  @keyframes pulseNouveau { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.09); opacity: .85; } }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1e3a5f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Guide — Révisions scolaires</title>
+  <link rel="manifest" href="manifest.json?v=3.49">
+  <link rel="icon" href="icons/icon.png">
+  <link rel="apple-touch-icon" href="icons/icon.png">
+  <link rel="stylesheet" href="css/style.css?v=3.49">
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      background: var(--fond, #f1f5f9);
+      color: var(--texte, #1e293b);
+      transition: background 0.3s, color 0.3s;
+    }
+    body.sombre {
+      --fond: #0f172a;
+      --carte: #1e293b;
+      --texte: #e2e8f0;
+      --texte-doux: #94a3b8;
+      --bordure: #334155;
+    }
+    header {
+      flex-shrink: 0;
+    }
+    #ecran {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .barre-bas {
+      flex-shrink: 0;
+      display: flex;
+      background: var(--carte, #ffffff);
+      border-top: 1px solid var(--bordure, #e2e8f0);
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
+    }
+    .barre-bas button {
+      flex: 1;
+      padding: 8px 2px 6px;
+      background: none;
+      border: none;
+      color: var(--texte-doux, #64748b);
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .barre-bas button .ico {
+      font-size: 20px;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .barre-bas button.actif {
+      color: #1e88e5;
+      background: rgba(30, 136, 229, 0.1);
+      border-radius: 10px 10px 0 0;
+    }
+  </style>
 </head>
 <body>
-<div class="card" id="app">Chargement…</div>
-<div id="zonePopup"></div>
-<div id="footer">
-  <a id="lienThemes">Thèmes</a><span id="sepContact" style="display:none"> · </span><a id="lienContact" style="display:none">Contact</a><span> · </span><a id="lienDiag">Diagnostic</a><span> · Tsiky v34</span>
-</div>
+  <header class="haut">
+    <div class="haut-titre">📘 Guide</div>
+    <div class="haut-sous-titre">
+      Réussis ton année scolaire 🇲🇬
+    </div>
+  </header>
+  <main id="ecran" class="ecran"></main>
+  <nav class="barre-bas">
+    <button id="btn-accueil" class="actif" onclick="afficherAccueil()">
+      <span class="ico">🏠</span>Accueil
+    </button>
+    <button id="btn-recherche" onclick="afficherRecherche()">
+      <span class="ico">🔍</span>Recherche
+    </button>
+    <button id="btn-examen" onclick="afficherExamen()">
+      <span class="ico">🎓</span>Examen
+    </button>
+    <button id="btn-notes" onclick="afficherNotes()">
+      <span class="ico">📒</span>Notes
+    </button>
+    <button id="btn-reglages" onclick="afficherReglages()">
+      <span class="ico">⚙️</span>Réglages
+    </button>
+  </nav>
+  <script>
+    (function () {
+      var ecranChargement = document.getElementById('ecran');
+      var barre = document.querySelector('.barre-bas');
+      var applicationChargee = false;
+      var controleur = null;
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script>
-/* v27 : si le moteur ne se charge pas (réseau trop faible ou CDN indisponible),
-   message clair au lieu d'un « Chargement… » figé pour toujours */
-if (typeof supabase === "undefined") {
-  document.getElementById("app").innerHTML = "<p class='erreur' style='margin-top:24px'>Impossible de charger Tsiky — vérifie ta connexion puis recharge la page.</p>";
-  throw new Error("supabase-js introuvable");
-}
-const SUPABASE_URL = "https://arkgysluldvprdxeplur.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ObfagnObPZY2qUEGNwKavg_8HWsgMsu";
-/* v26 : filet GLOBAL — toutes les requêtes Supabase (base, auth, stockage) passent
-   par ce fetch avec timeout : 30 s pour la base / auth, 75 s pour l'envoi de fichiers.
-   Une coupure réseau devient une ERREUR AFFICHÉE au lieu d'un écran figé sans fin. */
-function fetchFiable(url, opts) {
-  const cible = String(url || "");
-  const methode = (opts && opts.method ? String(opts.method) : "GET").toUpperCase();
-  const ms = (cible.includes("/storage/v1/object") && methode !== "GET") ? 75000 : 30000;
-  return new Promise((resolu, rejette) => {
-    const ctrl = new AbortController();
-    const minuteur = setTimeout(() => { try { ctrl.abort(); } catch (e2) {} rejette(new Error("timeout réseau")); }, ms);
-    fetch(url, Object.assign({}, opts, { signal: ctrl.signal })).then(r => {
-      clearTimeout(minuteur); resolu(r);
-    }).catch(e => {
-      clearTimeout(minuteur); rejette(e || new Error("Failed to fetch"));
-    });
-  });
-}
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: fetchFiable } });
-
-const app = document.getElementById("app");
-const zonePopup = document.getElementById("zonePopup");
-let user = null, monProfil = null, partenaireActuel = null, canal = null;
-let nonLus = {};
-let envoiEnCours = false; /* v27 : anti double-envoi */
-
-/* v29 : DERNIER FILET — une erreur inattendue doit s'AFFICHER, jamais tuer
-   l'écran en silence (le gel de la v25-v28 sur « essai 1/3 » ne doit plus
-   être possible, quel que soit le bug futur). */
-function afficherPlantage(msg) {
-  try {
-    const z = document.getElementById("errMsg") || document.getElementById("err");
-    if (z) z.textContent = "Erreur inattendue — réessaie. (" + msg + ")";
-  } catch (e2) {}
-}
-window.addEventListener("unhandledrejection", (e) => {
-  afficherPlantage((e.reason && e.reason.message) || String(e.reason));
-});
-window.addEventListener("error", (e) => {
-  if (e && e.message && e.target === window) afficherPlantage(e.message);
-});
-
-const URL_APP = location.origin + location.pathname.replace(/index\.html$/, "");
-
-/* ---------- Thèmes ---------- */
-const COULEURS_BARRE = { jour: "#d9e4f2", nuit: "#0f172a", foret: "#dfe9e2", sepia: "#f0e6d6" };
-const LISTE_THEMES = [
-  { id: "jour", nom: "Jour doux" },
-  { id: "nuit", nom: "Nuit bleue" },
-  { id: "foret", nom: "Forêt" },
-  { id: "sepia", nom: "Cahier sépia" }
-];
-
-function appliquerTheme(theme) {
-  document.documentElement.setAttribute("data-theme", theme);
-  localStorage.setItem("tsiky_theme", theme);
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", COULEURS_BARRE[theme] || "#d9e4f2");
-}
-appliquerTheme(localStorage.getItem("tsiky_theme") || "jour");
-document.getElementById("lienThemes").onclick = afficherMenuThemes;
-
-function afficherMenuThemes() {
-  const ancien = document.getElementById("popThemes");
-  if (ancien) ancien.remove();
-  const actuel = localStorage.getItem("tsiky_theme") || "jour";
-  const v = document.createElement("div");
-  v.className = "voile";
-  v.id = "popThemes";
-  v.innerHTML = `
-    <div class="popup">
-      <h2 style="margin-bottom:4px">Choisis ton ambiance</h2>
-      <p style="font-size:13px;color:var(--texte2)">Mémorisée sur ton téléphone</p>
-      <div id="grilleThemes" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px"></div>
-      <button class="secondaire" id="fermerThemes" style="margin-top:16px">Fermer</button>
-    </div>`;
-  document.body.appendChild(v);
-  const grille = document.getElementById("grilleThemes");
-  LISTE_THEMES.forEach(t => {
-    const b = document.createElement("button");
-    b.style.margin = "0";
-    b.style.padding = "14px 8px";
-    b.style.fontSize = "14px";
-    b.style.background = t.id === actuel ? "var(--primaire)" : "var(--secondaire)";
-    b.style.color = t.id === actuel ? "#fff" : "var(--texte)";
-    b.innerHTML = `${t.nom}${t.id === actuel ? " ✓" : ""}`;
-    b.onclick = () => { appliquerTheme(t.id); v.remove(); };
-    grille.appendChild(b);
-  });
-  document.getElementById("fermerThemes").onclick = () => v.remove();
-}
-
-/* ---------- Contact ---------- */
-document.getElementById("lienContact").onclick = async () => {
-  if (!user || !monProfil) return;
-  const { data: admins, error: errAdmin } = await sb.from("profiles").select("*").eq("role", "admin").limit(1);
-  if (errAdmin) { alert("Impossible de joindre l'admin : " + erreurFrancaise(errAdmin)); return; }
-  if (admins && admins.length) ouvrirConversation(admins[0]);
-  else alert("Aucun admin n'est joignable pour le moment — réessaie plus tard.");
-};
-
-function majFooter() {
-  const connecte = !!user && !!monProfil;
-  document.getElementById("lienContact").style.display = connecte ? "inline" : "none";
-  document.getElementById("sepContact").style.display = connecte ? "inline" : "none";
-}
-
-/* ---------- Outils ---------- */
-function normaliserNumero(brut) {
-  let n = (brut || "").replace(/[\s.\-()]/g, "");
-  if (n.startsWith("+261")) n = n.slice(1);
-  else if (n.startsWith("0")) n = "261" + n.slice(1);
-  return /^261\d{9}$/.test(n) ? "+" + n : null;
-}
-const emailInvisible = (num) => num.replace("+", "") + "@tsiky.mg";
-const numeroDepuisCompte = () => "+" + (user.email || "").split("@")[0];
-
-/* v27 : compression blindée — toBlob sous son PROPRE timeout (8 s, avant il
-   pouvait ne jamais finir sur les petits téléphones), URL libérée après usage,
-   et refus CLAIR avant l'envoi si la photo originale dépasse 4 Mo et que la
-   compression échoue (avant : on partait quand même vers 45 s × 3 d'attente
-   avec une photo brute de 10-15 Mo — ça ressemblait à un figeage). */
-function compresserImage(fichier, max = 400) {
-  return new Promise((resolve, reject) => {
-    const tropLourde = () => reject(new Error("photo trop lourde pour l'envoi — choisis-en une plus petite"));
-    const echec = () => (fichier.size > 4 * 1024 * 1024 ? tropLourde() : resolve(fichier));
-    const timer = setTimeout(echec, 8000);
-    const urlObjet = URL.createObjectURL(fichier);
-    const img = new Image();
-    img.onload = () => {
-      clearTimeout(timer);
-      URL.revokeObjectURL(urlObjet);
-      try {
-        const e = Math.min(1, max / Math.max(img.width, img.height));
-        const c = document.createElement("canvas");
-        c.width = Math.max(1, Math.round(img.width * e));
-        c.height = Math.max(1, Math.round(img.height * e));
-        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-        const rendu = (b) => {
-          if (b && b.size && b.size < fichier.size) resolve(b);
-          else echec();
-        };
-        const miniTimer = setTimeout(() => rendu(null), 8000);
-        c.toBlob(b => { clearTimeout(miniTimer); rendu(b); }, "image/jpeg", 0.8);
-      } catch (e2) { clearTimeout(timer); echec(); }
-    };
-    img.onerror = () => { clearTimeout(timer); URL.revokeObjectURL(urlObjet); echec(); };
-    img.src = urlObjet;
-  });
-}
-
-/* ---------- Agrandir une photo (clic dessus) ---------- */
-function zoomPhoto(url) {
-  if (!url) return;
-  const v = document.createElement("div");
-  v.className = "zoomVoile";
-  v.innerHTML = `<img src="${url}" alt="Photo agrandie">`;
-  v.onclick = () => v.remove();
-  document.body.appendChild(v);
-}
-
-/* ---------- Envoi de fichier avec réessai (4G instable) — v25→v28 ---------- */
-/* v25 : rejets réseau rattrapés, timeout par essai, progression affichée.
-   v28 : envoi direct en XHR — la SEULE façon d'obtenir une PROGRESSION RÉELLE
-   (le fetch utilisé par supabase-js ne donne aucune progression d'envoi).
-   Binou voit désormais « essai 1/3 · 42 % · 0,8/2 Mo » bouger octet par octet :
-   plus jamais un envoi qui SEMBLE figé alors qu'il travaille. */
-function erreurFrancaise(e) {
-  const m = (e && e.message ? e.message : String(e || "")).toLowerCase();
-  if (m.includes("fetch") || m.includes("network") || m.includes("timeout") || m.includes("abort") || m.includes("load failed") || m.includes("coupé"))
-    return "le réseau n'a pas répondu — réessaie dans quelques minutes ou change de réseau (data ↔ WiFi)";
-  if (m.includes("row-level") || m.includes("policy") || m.includes("jwt") || m.includes("401") || m.includes("403"))
-    return "session expirée — déconnecte-toi puis reconnecte-toi";
-  if (m.includes("payload") || m.includes("too large") || m.includes("413"))
-    return "photo trop lourde — essaie une plus petite";
-  if (m.includes("quota"))
-    return "stockage plein — préviens l'admin via « Contact »";
-  return (e && e.message) ? e.message : "erreur inconnue";
-}
-
-/* v28 : temps d'envoi ADAPTÉ À LA TAILLE du fichier — 45 s de base + 1 minute
-   par Mo au-delà du premier, plafond 5 min. Un PDF de 2 Mo dispose ainsi de
-   2 min 45 par essai (avant : 45 s fixes — condamné d'avance sur réseau lent). */
-function delaiEnvoi(taille) {
-  const mo = Math.max(1, Math.ceil((taille || 0) / 1048576));
-  return Math.min(300000, 45000 + (mo - 1) * 60000);
-}
-
-function uploadAvecDelai(bucket, chemin, contenu, upsert, surProgres) {
-  return new Promise((resolu) => {
-    sb.auth.getSession().then(({ data }) => {
-      const jeton = data && data.session ? data.session.access_token : null;
-      if (!jeton) { resolu({ error: new Error("session expirée") }); return; }
-      const cible = SUPABASE_URL + "/storage/v1/object/" + bucket + "/" +
-        chemin.split("/").map(encodeURIComponent).join("/");
-      const xhr = new XMLHttpRequest();
-      let fini = false;
-      let dernierFlot = Date.now();
-      const terminer = (err) => {
-        if (fini) return;
-        fini = true;
-        clearTimeout(minuteur);
-        clearInterval(surveillance);
-        try { xhr.abort(); } catch (e2) {}
-        resolu({ error: err || null });
+      var fichiersApplication = {
+        page: 'index.html',
+        manifest: 'manifest.json?v=3.49',
+        icone: 'icons/icon.png',
+        style: 'css/style.css?v=3.49',
+        data: 'js/data.js?v=4.24',
+        configPremium: 'js/paywall-config.js?v=3.08',
+        cles: 'js/cles.js?v=2.02',
+        application: 'js/app.js?v=3.51',
+        examen: 'js/examen.js?v=3.52',
+        premium: 'js/paywall.js?v=3.03',
+        accueil: 'js/accueil.js?v=4'
       };
-      const minuteur = setTimeout(() => terminer(new Error("timeout réseau")), delaiEnvoi(contenu && contenu.size));
-      /* v28 : connexion MORTE détectée en 30 s sans le moindre octet passé →
-         on lâche cet essai tout de suite au lieu d'attendre la fin du délai */
-      const surveillance = setInterval(() => {
-        if (Date.now() - dernierFlot > 30000) terminer(new Error("envoi bloqué — le réseau ne fait plus passer les données"));
-      }, 5000);
-      xhr.open("POST", cible, true);
-      xhr.setRequestHeader("Authorization", "Bearer " + jeton);
-      xhr.setRequestHeader("apikey", SUPABASE_KEY);
-      xhr.setRequestHeader("Content-Type", (contenu && contenu.type) || "application/octet-stream");
-      if (upsert) xhr.setRequestHeader("x-upsert", "true");
-      xhr.upload.onprogress = (ev) => {
-        dernierFlot = Date.now();
-        if (surProgres && ev.lengthComputable) surProgres(ev.loaded, ev.total);
-      };
-      xhr.onload = () => {
-        if (xhr.status >= 200 && xhr.status < 300) { terminer(null); return; }
-        let msg = "erreur " + xhr.status;
-        try {
-          const j = JSON.parse(xhr.responseText);
-          if (j && j.message) msg = j.message;
-          else if (j && j.error) msg = j.error;
-        } catch (e3) {}
-        terminer(new Error(msg));
-      };
-      xhr.onerror = () => terminer(new Error("Failed to fetch"));
-      xhr.onabort = () => terminer(new Error("timeout réseau"));
-      xhr.send(contenu);
-    }).catch((e) => resolu({ error: e instanceof Error ? e : new Error(String(e)) }));
-  });
-}
 
-/* v26 : secondes en direct pendant l'envoi — plus jamais un écran qui semble mort.
-   v28 : quand la progression réelle est connue, on affiche « 42 % · 0,8/2 Mo »
-   à la place des secondes (bien plus parlant qu'un chrono). */
-function txtEssai(prefixe, n, s, pct) {
-  const suite = pct || (s >= 3 ? s + " s" : "");
-  return prefixe + " essai " + n + "/3" + (suite ? " · " + suite : "");
-}
+      barre.style.display = 'none';
+      ecranChargement.innerHTML =
+        '<div class="vide">📚 Chargement des matières…<br>Merci de patienter.</div>';
 
-async function uploaderFiable(bucket, chemin, contenu, upsert, statut) {
-  /* v29 : renvoie TOUJOURS { error } — avant, le succès renvoyait null et les
-     5 écrans qui font « const { error } = await uploaderFiable(...) » PLANTAIENT
-     sur « Cannot destructure property 'error' of null » : l'envoi RÉUSSISSAIT
-     (le fichier partait vraiment) puis l'écran gèlait en silence sur « essai 1/3 ».
-     C'était LE bug qui bloquait photo, galerie et PDF depuis la v25. */
-  let derniere = null;
-  for (let i = 0; i < 3; i++) {
-    let tic = null;
-    let pctTxt = "";
-    if (statut) {
-      const debut = Date.now();
-      statut(i + 1, 0, "");
-      tic = setInterval(() => statut(i + 1, Math.round((Date.now() - debut) / 1000), pctTxt), 1000);
-    }
-    const { error } = await uploadAvecDelai(bucket, chemin, contenu, upsert, (charges, total) => {
-      if (!total) { pctTxt = Math.round(charges / 1024) + " Ko"; return; }
-      const pct = Math.round(charges * 100 / total);
-      pctTxt = total >= 1048576
-        ? pct + " % · " + (charges / 1048576).toFixed(1).replace(".", ",") + "/" + (total / 1048576).toFixed(1).replace(".", ",") + " Mo"
-        : pct + " %";
-    });
-    if (tic) clearInterval(tic);
-    if (!error) return { error: null }; /* v29 : plus jamais null nu */
-    derniere = error;
-    await new Promise(r => setTimeout(r, 1200));
-  }
-  return { error: derniere }; /* v29 : même forme { error } en cas d'échec */
-}
-
-/* ---------- Sonnerie + vibration (v30.1 : « discrète mais entendue ») ----------
-   v30 : un « tic » de 0,15 s à 15 % du volume — on le ratait.
-   v30.1 (calibrage exact demandé par Binou) : double pulsation tuc-tuc courte
-   + le même motif de 2 notes, mais clairement audible (≈ 2× le volume)
-   SANS devenir agressif. Ça passe par le volume MÉDIA du téléphone. */
-function jouerAlerte() {
-  try { if (navigator.vibrate) navigator.vibrate([140, 90, 140]); } catch (e) {}
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === "suspended") ctx.resume();
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.connect(g); g.connect(ctx.destination);
-    o.type = "sine";
-    o.frequency.setValueAtTime(880, ctx.currentTime);
-    o.frequency.setValueAtTime(1175, ctx.currentTime + 0.14);
-    g.gain.setValueAtTime(0.0001, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.32, ctx.currentTime + 0.03);
-    g.gain.setValueAtTime(0.32, ctx.currentTime + 0.20);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
-    o.start(); o.stop(ctx.currentTime + 0.55);
-  } catch (e) {}
-}
-
-/* ---------- Badges non lus ---------- */
-function mettreAJourBadges() {
-  const total = Object.values(nonLus).reduce((a, b) => a + b, 0);
-  const pastille = document.getElementById("pastilleDisc");
-  if (pastille) {
-    pastille.style.display = total ? "inline-block" : "none";
-    pastille.textContent = total;
-  }
-  document.title = total ? `(${total}) Tsiky` : "Tsiky";
-}
-
-async function recalculerNonLus() {
-  const { data: recus } = await sb.from("messages")
-    .select("sender_id,created_at")
-    .eq("receiver_id", user.id)
-    .order("created_at", { ascending: false }).limit(500);
-  const n = {};
-  (recus || []).forEach(m => {
-    const vu = localStorage.getItem("tsiky_vu_" + m.sender_id);
-    if (!vu || new Date(m.created_at) > new Date(vu)) n[m.sender_id] = (n[m.sender_id] || 0) + 1;
-  });
-  nonLus = n;
-  mettreAJourBadges();
-}
-
-function marquerLu(partenaireId) {
-  nonLus[partenaireId] = 0;
-  localStorage.setItem("tsiky_vu_" + partenaireId, new Date().toISOString());
-  mettreAJourBadges();
-  /* v30.4 : accusé de lecture — noté en base, en silence. Si le bloc SQL
-     n'est pas encore collé, l'update échoue sans bruit : Tsiky marche
-     exactement comme avant, il n'y a juste pas encore de « ✓✓ ». */
-  sb.from("messages").update({ lu: true })
-    .eq("receiver_id", user.id).eq("sender_id", partenaireId).neq("lu", true)
-    .then(() => {}, () => {});
-}
-
-/* ---------- Démarrage ---------- */
-(async () => {
-  const { data } = await sb.auth.getSession();
-  user = data.session?.user ?? null;
-  if (user) apresConnexion(); else { afficherAuth(); majFooter(); }
-})();
-
-sb.auth.onAuthStateChange((_e, session) => {
-  user = session?.user ?? null;
-  if (!user) { afficherAuth(); majFooter(); }
-});
-
-/* ---------- Écran : numéro + mot de passe ---------- */
-function afficherAuth() {
-  app.innerHTML = `
-    <div class="zonePub" id="pubAuth"></div>
-    <h1>Tsiky</h1>
-    <p class="sous">Le chat léger de Madagascar</p>
-    <label>Ton numéro</label>
-    <input id="numero" type="tel" placeholder="034 00 000 00">
-    <label>Mot de passe</label>
-    <input id="mdp" type="password" placeholder="6 caractères minimum">
-    <button id="btnInscrire">Créer mon compte</button>
-    <button id="btnConnecter" class="secondaire">J'ai déjà un compte</button>
-    <p class="oubliLien"><a id="lienOubli">Mot de passe oublié ?</a></p>
-    <p class="erreur" id="err"></p>`;
-  btnInscrire.onclick = () => lancerAuth(true);
-  btnConnecter.onclick = () => lancerAuth(false);
-  lienOubli.onclick = fenetreOubli;
-  remplirZonePub("pubAuth", "inscription", 0);
-}
-
-/* ---------- v30.1 : porte de secours MOT DE PASSE ----------
-   Les comptes Tsiky n'ont pas d'e-mail réel (adresse technique 261…@tsiky.mg),
-   donc PAS de lien de réinitialisation par e-mail possible. La porte de
-   secours, c'est l'humain — trois étages :
-   1) ici : le membre sait exactement quoi faire ;
-   2) sur l'accueil : chacun change son propre mot de passe (session ouverte) ;
-   3) Espace admin : Binou remet un mot de passe à un membre via une petite
-      fonction serveur (le mot de passe d'un AUTRE compte ne se change jamais
-      depuis le navigateur — règle de sécurité Supabase). */
-function fenetreOubli() {
-  const v = document.createElement("div");
-  v.className = "voile";
-  v.innerHTML = `
-    <div class="popup" style="text-align:left">
-      <button class="croix" id="obFermer">✕</button>
-      <h2 style="margin-bottom:6px">Mot de passe oublié ?</h2>
-      <p style="font-size:14px;line-height:1.55">Pas de panique 🙂 Contacte <b>Binou</b>, l'admin de Tsiky : donne-lui ton numéro, il te donne un mot de passe temporaire en 2 minutes.</p>
-      <p style="font-size:13px;color:var(--texte2);line-height:1.55;margin-top:8px">Ensuite, connecte-toi avec ce mot de passe puis change-le depuis l'accueil avec « Changer mon mot de passe ».</p>
-      <button id="obOk" class="secondaire">J'ai compris</button>
-    </div>`;
-  document.body.appendChild(v);
-  document.getElementById("obFermer").onclick = () => v.remove();
-  document.getElementById("obOk").onclick = () => v.remove();
-}
-
-/* v30.1 : chacun change SON mot de passe — 100 % côté client, la session
-   ouverte donne le droit. Utile après un reset de l'admin, ou juste par prudence. */
-function fenetreChangerMdp() {
-  const v = document.createElement("div");
-  v.className = "voile";
-  v.innerHTML = `
-    <div class="popup" style="text-align:left">
-      <button class="croix" id="mpFermer">✕</button>
-      <h2 style="margin-bottom:6px">Changer mon mot de passe</h2>
-      <label>Nouveau mot de passe</label>
-      <input id="mp1" type="password" placeholder="6 caractères minimum">
-      <label>Répète-le une fois</label>
-      <input id="mp2" type="password" placeholder="Le même encore">
-      <button id="mpOk">Enregistrer</button>
-      <p class="erreur" id="mpErr"></p>
-    </div>`;
-  document.body.appendChild(v);
-  document.getElementById("mpFermer").onclick = () => v.remove();
-  document.getElementById("mpOk").onclick = async () => {
-    const err = document.getElementById("mpErr");
-    const a = document.getElementById("mp1").value;
-    const b = document.getElementById("mp2").value;
-    if (a.length < 6) { err.textContent = "Mot de passe : 6 caractères minimum."; return; }
-    if (a !== b) { err.textContent = "Les deux mots de passe ne sont pas identiques."; return; }
-    err.textContent = "Enregistrement…";
-    const { error } = await sb.auth.updateUser({ password: a });
-    if (error) { err.textContent = erreurFrancaise(error); return; }
-    v.remove();
-    alert("Mot de passe changé ! Retiens-le bien 🙂");
-  };
-}
-
-async function lancerAuth(inscription) {
-  const err = document.getElementById("err");
-  err.textContent = "";
-  const numero = normaliserNumero(document.getElementById("numero").value);
-  const mdp = document.getElementById("mdp").value;
-  if (!numero) { err.textContent = "Numéro invalide. Exemple : 034 00 000 00"; return; }
-  if (mdp.length < 6) { err.textContent = "Mot de passe : 6 caractères minimum."; return; }
-  err.textContent = "Un instant…";
-  let resultat;
-  try {
-    resultat = inscription
-      ? await sb.auth.signUp({ email: emailInvisible(numero), password: mdp })
-      : await sb.auth.signInWithPassword({ email: emailInvisible(numero), password: mdp });
-  } catch (e) { err.textContent = erreurFrancaise(e); return; }
-  const error = resultat.error;
-  if (error) {
-    err.textContent = error.message.includes("Invalid login credentials")
-      ? "Numéro ou mot de passe incorrect."
-      : error.message.includes("already")
-      ? "Ce numéro a déjà un compte. Utilise « J'ai déjà un compte »."
-      : error.message;
-    return;
-  }
-  /* v27 : si la confirmation par e-mail était activée côté Supabase, l'inscription
-     ne renvoie PAS de session — on l'explique au lieu de planter plus loin */
-  if (inscription && (!resultat.data || !resultat.data.session)) {
-    err.textContent = "Compte créé ! Appuie maintenant sur « J'ai déjà un compte » pour te connecter.";
-    return;
-  }
-  const { data } = await sb.auth.getSession();
-  user = data.session?.user;
-  if (!user) { err.textContent = "Connexion impossible pour le moment — réessaie."; return; }
-  apresConnexion();
-}
-
-/* ---------- Après connexion ---------- */
-async function apresConnexion() {
-  const { data: profil, error: errProfil } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
-  if (errProfil) {
-    alert("Connexion : " + erreurFrancaise(errProfil));
-    afficherAuth(); majFooter(); /* v27 : jamais d'écran bloqué sur « Chargement… » */
-    return;
-  }
-  if (!profil) afficherCreationProfil(); else accueil(profil);
-  majFooter();
-}
-
-/* ---------- Écran : création de profil ---------- */
-function afficherCreationProfil() {
-  let fichier = null;
-  app.innerHTML = `
-    <h1>Bienvenue !</h1>
-    <p class="sous">Ton numéro : ${numeroDepuisCompte()}</p>
-    <div class="centre"><span class="rond" id="apercu">+</span></div>
-    <input type="file" id="avatar" accept="image/*" hidden>
-    <button id="btnPhoto" class="secondaire">Choisir une photo</button>
-    <label>Ton pseudo</label>
-    <input id="pseudo" placeholder="Ex : Hery">
-    <button id="btnOk">C'est parti</button>
-    <p class="erreur" id="err"></p>`;
-  const inputAvatar = document.getElementById("avatar");
-  btnPhoto.onclick = () => inputAvatar.click();
-  inputAvatar.onchange = () => {
-    fichier = inputAvatar.files[0];
-    if (fichier) apercu.outerHTML = `<img class="avatar" id="apercu" src="${URL.createObjectURL(fichier)}">`;
-  };
-  btnOk.onclick = async () => {
-    const err = document.getElementById("err");
-    const pseudo = document.getElementById("pseudo").value.trim();
-    if (pseudo.length < 2) { err.textContent = "Choisis un pseudo."; return; }
-    err.textContent = "Enregistrement…";
-    let avatar_url = null;
-    if (fichier) {
-      const chemin = `${user.id}/avatar.jpg`;
-      err.textContent = "Compression de la photo…";
-      let contenuAvatar = null;
-      try { contenuAvatar = await compresserImage(fichier); }
-      catch (e) { err.textContent = erreurFrancaise(e); return; }
-      const { error: errUp } = await uploaderFiable("avatars", chemin, contenuAvatar, true, (n, s, pct) => { err.textContent = txtEssai("Envoi de la photo…", n, s, pct); });
-      if (errUp) { err.textContent = "Photo : " + erreurFrancaise(errUp); return; }
-      avatar_url = sb.storage.from("avatars").getPublicUrl(chemin).data.publicUrl;
-    }
-    const { error } = await sb.from("profiles").insert({ id: user.id, pseudo, phone: numeroDepuisCompte(), avatar_url });
-    if (error) { err.textContent = erreurFrancaise(error); return; }
-    accueil({ pseudo, phone: numeroDepuisCompte(), avatar_url, role: "user" });
-  };
-}
-
-/* ---------- v30.4 : NOTIFICATIONS APP FERMÉE (Web Push) ----------
-   Sans serveur : quand j'envoie un message, MON téléphone signe et chiffre
-   l'alerte destinée à l'ami (standard Web Push RFC 8291 + identité VAPID).
-   Si l'app de l'ami est fermée, son service worker affiche la notification
-   « Tsiky — Pseudo ». Si elle est déjà ouverte à l'écran, rien (comme
-   WhatsApp). Tout est silencieux : le moindre raté ne gêne JAMAIS l'envoi. */
-const VAPID_PUB = "BKURY3ZUblYHeFFrfIYCrorebtspxkxlcHaFtst1jKSjAq_5ysbjha-Dud0seMUMbDnN4b4CiJF1EvxD_a70lNc";
-const VAPID_PRIV_JWK = { crv: "P-256", d: "6HO09GfwnoG8P-1gNmJFgPxs0z5WGyGAZyzBenW8I3E", x: "pRFjdlRuVgd4UWt8hgKuit5u2ynGTGVwdoW2y3WMpKM", y: "Aq_5ysbjha-Dud0seMUMbDnN4b4CiJF1EvxD_a70lNc", kty: "EC" };
-
-function b64urlVersOctets(s) {
-  const b = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
-  return Uint8Array.from(b, c => c.charCodeAt(0));
-}
-function octetsVersB64url(o) {
-  return btoa(String.fromCharCode(...new Uint8Array(o))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-/* Chiffre le corps du message pour CET abonné (aes128gcm, RFC 8291) */
-async function pushChiffrer(plain, p256dh, auth) {
-  const cleRecu = await crypto.subtle.importKey("raw", b64urlVersOctets(p256dh), { name: "ECDH", namedCurve: "P-256" }, false, []);
-  const eph = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
-  const partage = await crypto.subtle.deriveBits({ name: "ECDH", public: cleRecu }, eph.privateKey, 256);
-  const pubRecu = b64urlVersOctets(p256dh);
-  const pubEph = new Uint8Array(await crypto.subtle.exportKey("raw", eph.publicKey));
-  const ikm = await crypto.subtle.importKey("raw", partage, "HKDF", false, ["deriveBits"]);
-  const infoIkm = new Uint8Array(13 + 1 + 65 + 65);
-  infoIkm.set(new TextEncoder().encode("WebPush: info"), 0);
-  infoIkm[13] = 0; infoIkm.set(pubRecu, 14); infoIkm.set(pubEph, 79);
-  const prkBits = await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: b64urlVersOctets(auth), info: infoIkm }, ikm, 256);
-  const sel = crypto.getRandomValues(new Uint8Array(16));
-  const prk = await crypto.subtle.importKey("raw", prkBits, "HKDF", false, ["deriveBits"]);
-  const cek = new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: sel, info: new Uint8Array([67, 111, 110, 116, 101, 110, 116, 45, 69, 110, 99, 111, 100, 105, 110, 103, 58, 32, 97, 101, 115, 49, 50, 56, 103, 99, 109, 0]) }, prk, 128));
-  const nonce = new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: sel, info: new Uint8Array([67, 111, 110, 116, 101, 110, 116, 45, 69, 110, 99, 111, 100, 105, 110, 103, 58, 32, 110, 111, 110, 99, 101, 0]) }, prk, 96));
-  const clair = new Uint8Array(plain.length + 1);
-  clair.set(plain, 0); clair[plain.length] = 2;
-  const cleAes = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
-  const chiffre = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce, tagLength: 128 }, cleAes, clair));
-  const corps = new Uint8Array(16 + 4 + 1 + 65 + chiffre.length);
-  corps.set(sel, 0);
-  corps[16] = 0; corps[17] = 0; corps[18] = 16; corps[19] = 0;
-  corps[20] = 65;
-  corps.set(pubEph, 21);
-  corps.set(chiffre, 86);
-  return corps;
-}
-
-/* Signe l'identité VAPID (ES256) pour le serveur de push de l'ami */
-async function pushJWT(endpoint) {
-  const aud = new URL(endpoint).origin;
-  const cle = await crypto.subtle.importKey("jwk", VAPID_PRIV_JWK, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
-  const tete = octetsVersB64url(new TextEncoder().encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
-  const corpsJwt = octetsVersB64url(new TextEncoder().encode(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 43200, sub: "mailto:admin@tsiky.mg" })));
-  const sigBrute = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, cle, new TextEncoder().encode(tete + "." + corpsJwt)));
-  const sig = new Uint8Array(64);
-  sig.set(sigBrute.slice(0, 32), 0);
-  sig.set(sigBrute.slice(32, 64), 32);
-  return tete + "." + corpsJwt + "." + octetsVersB64url(sig);
-}
-
-/* Prévient tous les téléphones d'un membre — jamais d'erreur visible */
-async function envoyerPush(destinataireId, corps) {
-  try {
-    if (!user || destinataireId === user.id) return;
-    const { data: subs, error } = await sb.from("push_subscriptions").select("*").eq("user_id", destinataireId);
-    if (error || !subs || !subs.length) return;
-    await Promise.all(subs.map(async (s) => {
-      try {
-        const jwt = await pushJWT(s.endpoint);
-        const charge = await pushChiffrer(new TextEncoder().encode(JSON.stringify(corps)), s.p256dh, s.auth);
-        const r = await fetchFiableURL(s.endpoint, jwt, charge);
-        if (r === 404 || r === 410) sb.from("push_subscriptions").delete().eq("id", s.id).then(() => {}, () => {});
-      } catch (e) { /* silence : une notif ratée ne doit rien casser */ }
-    }));
-  } catch (e) { /* silence */ }
-}
-
-async function fetchFiableURL(url, jwt, corps) {
-  const ctrl = new AbortController();
-  const fin = setTimeout(() => ctrl.abort(), 15000);
-  try {
-    const r = await fetch(url, { method: "POST", headers: { TTL: "86400", Urgency: "high", "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", Authorization: "vapid t=" + jwt + ", k=" + VAPID_PUB }, body: corps, signal: ctrl.signal });
-    return r.status;
-  } finally { clearTimeout(fin); }
-}
-
-/* v34 : l'état des notifications s'affiche dans la fenêtre Réglages */
-async function majEtatNotif(idCible) {
-  const t = (idCible && document.getElementById(idCible)) || null;
-  if (!t) return;
-  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-    t.textContent = "Notifications non disponibles ici";
-    return;
-  }
-  if (Notification.permission === "granted") {
-    try {
-      const reg = await navigator.serviceWorker.getRegistration();
-      const sous = reg && await reg.pushManager.getSubscription();
-      t.textContent = sous ? "Notifications activées ✓" : "Pas encore activées";
-    } catch (e) { t.textContent = "Pas encore activées"; }
-  } else t.textContent = "Pas encore activées";
-}
-
-/* v34 : les réglages de l'accueil dans UNE fenêtre (idée de Binou —
-   « les partage et cie dans une nouvelle fenêtre ») */
-function fenetreReglages() {
-  const v = document.createElement("div");
-  v.className = "voile";
-  v.innerHTML = `
-    <div class="popup" style="text-align:left">
-      <button class="croix" id="rgFermer">✕</button>
-      <h2 style="margin-bottom:6px">⚙️ Réglages</h2>
-      <button id="rgNotif" class="secondaire">🔔 Notifications</button>
-      <button id="rgPartage" class="secondaire">📱 Partager Tsiky (QR)</button>
-      <button id="rgMdp" class="secondaire">🔑 Changer mon mot de passe</button>
-      <p style="font-size:12px;color:var(--texte2);text-align:center;margin-top:8px" id="rgEtatNotif"></p>
-    </div>`;
-  document.body.appendChild(v);
-  document.getElementById("rgFermer").onclick = () => v.remove();
-  document.getElementById("rgNotif").onclick = () => { v.remove(); fenetreNotifications(); };
-  document.getElementById("rgPartage").onclick = () => { v.remove(); afficherPartage(); };
-  document.getElementById("rgMdp").onclick = () => { v.remove(); fenetreChangerMdp(); };
-  majEtatNotif("rgEtatNotif");
-}
-
-function fenetreNotifications() {
-  const v = document.createElement("div");
-  v.className = "voile";
-  v.innerHTML = `
-    <div class="popup" style="text-align:left">
-      <button class="croix" id="ntFermer">✕</button>
-      <h2 style="margin-bottom:6px">🔔 Notifications</h2>
-      <p style="font-size:14px;line-height:1.55">Active-les pour être prévenu comme sur WhatsApp : un message reçu <b>app fermée</b> fait vibrer ton téléphone.</p>
-      <button id="ntOk">Activer les notifications</button>
-      <p class="erreur" id="ntErr" style="margin-top:8px"></p>
-    </div>`;
-  document.body.appendChild(v);
-  document.getElementById("ntFermer").onclick = () => v.remove();
-  document.getElementById("ntOk").onclick = async () => {
-    const err = document.getElementById("ntErr");
-    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-      err.textContent = "Ton navigateur ne gère pas les notifications — sur iPhone, installe d'abord Tsiky sur l'écran d'accueil (bouton Partager → « Sur l'écran d'accueil »), puis reviens ici.";
-      return;
-    }
-    try {
-      const perm = await Notification.requestPermission();
-      if (perm !== "granted") { err.textContent = "Notifications refusées. Tu peux les réactiver plus tard en touchant encore le bouton 🔔."; return; }
-      err.textContent = "Enregistrement de ton téléphone…";
-      const reg = await navigator.serviceWorker.getRegistration();
-      if (!reg) { err.textContent = "Tsiky n'a pas fini de charger — attends quelques secondes et réessaie."; return; }
-      let sous = await reg.pushManager.getSubscription();
-      if (!sous) sous = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64urlVersOctets(VAPID_PUB) });
-      const j = sous.toJSON();
-      const { error } = await sb.from("push_subscriptions").upsert({
-        user_id: user.id, endpoint: sous.endpoint,
-        p256dh: j.keys.p256dh, auth: j.keys.auth
-      }, { onConflict: "endpoint" });
-      if (error) {
-        err.textContent = (error.message || "").includes("push_subscriptions")
-          ? "Presque fini ! L'admin doit d'abord coller le bloc SQL v30.4 dans Supabase (SQL Editor → Run), puis tu réessaies."
-          : "Enregistrement : " + erreurFrancaise(error);
-        return;
+      function chargerScript(url) {
+        return new Promise(function (resolve, reject) {
+          var script = document.createElement('script');
+          script.src = url;
+          script.onload = function () {
+            resolve();
+          };
+          script.onerror = function () {
+            reject(new Error('Impossible de charger ' + url));
+          };
+          document.body.appendChild(script);
+        });
       }
-      v.remove();
-      majEtatNotif();
-    } catch (e) {
-      err.textContent = "Impossible d'activer : " + ((e && e.message) || "erreur inconnue") + " — réessaie, ou passe par le bouton Diagnostic.";
-    }
-  };
-}
 
-/* ---------- Temps réel ---------- */
-function demarrerTempsReel() {
-  if (canal) return;
-  canal = sb.channel("tsiky-live")
-    .on("postgres_changes",
-      { event: "INSERT", schema: "public", table: "messages", filter: "receiver_id=eq." + user.id },
-      (p) => {
-        const m = p.new;
-        if (partenaireActuel && m.sender_id === partenaireActuel.id) {
-          ajouterBulle(m);
-          defilerBas();
-          marquerLu(m.sender_id);
-        } else {
-          nonLus[m.sender_id] = (nonLus[m.sender_id] || 0) + 1;
-          jouerAlerte();
-          mettreAJourBadges();
-          if (document.getElementById("listeDisc")) afficherDiscussions();
+      function construireListeHorsLigne() {
+        var fichiers = [
+          fichiersApplication.page,
+          fichiersApplication.manifest,
+          fichiersApplication.icone,
+          fichiersApplication.style,
+          fichiersApplication.data,
+          fichiersApplication.configPremium,
+          fichiersApplication.cles,
+          fichiersApplication.application,
+          fichiersApplication.examen,
+          fichiersApplication.premium,
+          fichiersApplication.accueil
+        ];
+        for (var c = 0; c < CLASSES.length; c++) {
+          var classe = CLASSES[c];
+          if (!classe.dispo) {
+            continue;
+          }
+          var matieres = MATIERES[classe.id] || [];
+          for (var m = 0; m < matieres.length; m++) {
+            var matiere = matieres[m];
+            if (!matiere.dispo) {
+              continue;
+            }
+            for (var f = 0; f < matiere.fichiers.length; f++) {
+              fichiers.push(
+                matiere.fichiers[f] +
+                '?v=' +
+                encodeURIComponent(VERSION)
+              );
+            }
+          }
         }
-      })
-    /* v30.4 : quand un ami lit mes messages, mes ✓ deviennent ✓✓ en direct */
-    .on("postgres_changes",
-      { event: "UPDATE", schema: "public", table: "messages", filter: "sender_id=eq." + user.id },
-      () => rafraichirConversation())
-    .subscribe();
-}
-
-/* ---------- Accueil ---------- */
-function accueil(profil) {
-  monProfil = profil;
-  partenaireActuel = null;
-  demarrerTempsReel();
-  app.innerHTML = `
-    <div class="centre">
-      ${profil.avatar_url ? `<img class="avatar clicPhoto" id="monAvatar" src="${profil.avatar_url}" title="Agrandir">` : `<span class="rond" id="monAvatar">${(profil.pseudo || "?")[0].toUpperCase()}</span>`}
-      ${profil.avatar_url ? `<p class="astucePhoto">Touche ta photo pour l'agrandir</p>` : ""}
-      <br><button class="btnModifPhoto" id="btnChangerPhoto">Changer la photo</button>
-      <button class="btnModifPhoto" id="btnChangerPseudo" style="margin-left:4px">Changer le pseudo</button>
-    </div>
-    <h1>Salama, ${profil.pseudo} !</h1>
-    <div id="zoneFondateur" style="text-align:center"></div>
-    <div class="numero">Ton numéro : ${profil.phone || numeroDepuisCompte()}<br>Donne-le à tes amis pour qu'ils te trouvent</div>
-    <button id="btnDisc">Mes discussions <span class="pastille" id="pastilleDisc" style="display:none"></span></button>
-    <button id="btnAnnonces">🛒 Annonces<span class="chipNouveau" id="chipNouveauAnn">NOUVEAU</span></button>
-    <button id="btnGuide">📘 Guide<span class="chipNouveau" id="chipNouveauGuide">NOUVEAU</span></button>
-    <button id="btnNouvelle" class="secondaire">Nouvelle discussion</button>
-    <button id="btnInviter">Inviter un ami 🎁</button>
-    <button id="btnReglages" class="secondaire">⚙️ Réglages</button>
-    ${profil.role === "admin" ? `<button id="btnAdmin" class="secondaire">Espace admin</button>` : ""}
-    <button id="deco" class="secondaire">Se déconnecter</button>`;
-  document.getElementById("btnChangerPhoto").onclick = () => changerPhoto(profil);
-  document.getElementById("btnChangerPseudo").onclick = () => renommerPseudo(profil);
-  if (profil.avatar_url) document.getElementById("monAvatar").onclick = () => zoomPhoto(profil.avatar_url);
-  btnDisc.onclick = afficherDiscussions;
-  document.getElementById("btnAnnonces").onclick = afficherAnnonces; /* v31 */
-  document.getElementById("btnGuide").onclick = afficherGuide; /* v34 */
-  /* v31.1 : les étiquettes « NOUVEAU » s'effacent toutes seules après 21 jours
-     sur chaque téléphone — l'effet « c'est nouveau » ne dure pas des mois, et
-     Binou n'a rien à retoucher dans le code pour ça. (v34 : aussi pour Guide) */
-  [["tsiky_annonce_nouveau", "chipNouveauAnn"], ["tsiky_guide_nouveau", "chipNouveauGuide"]].forEach(([cle, idChip]) => {
-    try {
-      if (!localStorage.getItem(cle)) localStorage.setItem(cle, String(Date.now()));
-      else if (Date.now() - Number(localStorage.getItem(cle)) > 21 * 24 * 3600 * 1000) {
-        const chipN = document.getElementById(idChip);
-        if (chipN) chipN.remove();
+        return fichiers;
       }
-    } catch (_) {}
-  });
-  btnNouvelle.onclick = afficherNouveauContact;
-  btnInviter.onclick = inviterAmi;
-  document.getElementById("btnReglages").onclick = fenetreReglages; /* v34 */
-  calculerRangFondateur().then(afficherBadgeFondateur);
-  if (profil.role === "admin") btnAdmin.onclick = afficherAdmin;
-  deco.onclick = async () => {
-    if (canal) { await sb.removeChannel(canal); canal = null; }
-    rangFondateur = null; /* v30 : le rang est propre à chaque compte (comptes de test) */
-    sb.auth.signOut();
-  };
-  verifierAnnonce();
-  recalculerNonLus();
-}
 
-/* ---------- Changer la photo de profil ---------- */
-function changerPhoto(profil) {
-  const v = document.createElement("div");
-  v.className = "voile";
-  v.innerHTML = `
-    <div class="popup">
-      <button class="croix" id="cpFermer">✕</button>
-      <h2 style="margin-bottom:6px">Changer la photo</h2>
-      <div class="centre">${profil.avatar_url ? `<img class="avatar" src="${profil.avatar_url}">` : `<span class="rond">?</span>`}</div>
-      <input type="file" id="cpFichier" accept="image/*" hidden>
-      <button id="cpChoisir">Choisir une nouvelle photo</button>
-      <button id="cpQuitter" class="secondaire">Annuler</button>
-      <p class="erreur" id="cpErr"></p>
-    </div>`;
-  document.body.appendChild(v);
-  document.getElementById("cpFermer").onclick = () => v.remove();
-  document.getElementById("cpQuitter").onclick = () => v.remove();
-  document.getElementById("cpChoisir").onclick = () => document.getElementById("cpFichier").click();
-  document.getElementById("cpFichier").onchange = async () => {
-    const f = document.getElementById("cpFichier").files[0];
-    const err = document.getElementById("cpErr");
-    if (!f) return;
-    err.textContent = "Compression de la photo…";
-    const chemin = `${user.id}/avatar.jpg`;
-    let contenuAvatar = null;
-    try { contenuAvatar = await compresserImage(f); }
-    catch (e) { err.textContent = erreurFrancaise(e); return; }
-    const { error: errUp } = await uploaderFiable("avatars", chemin, contenuAvatar, true, (n, s) => { err.textContent = txtEssai("Envoi de la photo…", n, s); });
-    if (errUp) { err.textContent = "Photo : " + erreurFrancaise(errUp); return; }
-    err.textContent = "Enregistrement…";
-    const nouvelleUrl = sb.storage.from("avatars").getPublicUrl(chemin).data.publicUrl + "?t=" + Date.now();
-    const { error: errDb } = await sb.from("profiles").update({ avatar_url: nouvelleUrl }).eq("id", user.id);
-    if (errDb) { err.textContent = "Enregistrement : " + erreurFrancaise(errDb); return; }
-    v.remove();
-    const { data: p } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
-    if (p) accueil(p);
-  };
-}
-
-/* ---------- Changer le pseudo ---------- */
-function renommerPseudo(profil) {
-  const v = document.createElement("div");
-  v.className = "voile";
-  v.innerHTML = `
-    <div class="popup">
-      <button class="croix" id="rpFermer">✕</button>
-      <h2 style="margin-bottom:6px">Changer le pseudo</h2>
-      <input id="rpPseudo" maxlength="20" placeholder="Ton nouveau pseudo">
-      <button id="rpOk">Enregistrer</button>
-      <button id="rpQuitter" class="secondaire">Annuler</button>
-      <p class="erreur" id="rpErr"></p>
-    </div>`;
-  document.body.appendChild(v);
-  const champ = document.getElementById("rpPseudo");
-  champ.value = profil.pseudo;
-  document.getElementById("rpFermer").onclick = () => v.remove();
-  document.getElementById("rpQuitter").onclick = () => v.remove();
-  document.getElementById("rpOk").onclick = async () => {
-    const err = document.getElementById("rpErr");
-    const nv = champ.value.trim().replace(/\s+/g, " ");
-    if (nv.length < 2) { err.textContent = "Le pseudo doit faire au moins 2 caractères."; return; }
-    err.textContent = "Enregistrement…";
-    const { error } = await sb.from("profiles").update({ pseudo: nv }).eq("id", user.id);
-    if (error) { err.textContent = "Impossible : " + erreurFrancaise(error); return; }
-    v.remove();
-    const { data: p } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
-    if (p) accueil(p);
-  };
-}
-
-/* ---------- v31 : ANNONCES (prélude du Marché) ----------
-   Une annonce : titre, description, prix (facultatif), photo (facultative).
-   GRATUITE, visible 3 JOURS, renouvelable en 1 clic (elle repart pour 3 jours
-   et remonte en haut). Maximum 3 annonces actives par membre — la limite et
-   les dates sont appliquées CÔTÉ SERVEUR (bloc SQL v31). Le bouton « Discuter
-   avec le vendeur » ouvre la conversation Tsiky avec le message déjà écrit :
-   la boucle annonce → chat → rendez-vous au comptoir Cashpoint.
-   NB : la table s'appelle « annonces_tsiky » — « annonces » (sans _tsiky) est
-   la table des BANDEAUX PUBLICITAIRES de l'app, on ne la touche jamais. */
-
-const annEsc = (s) => (s || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-function annPrixTxt(p) {
-  return (p === null || p === undefined) ? "À débattre" : new Intl.NumberFormat("fr-FR").format(p) + " Ar";
-}
-function annDureeRestante(expire) {
-  const ms = new Date(expire).getTime() - Date.now();
-  if (ms <= 0) return "expirée";
-  const h = ms / 3600000;
-  if (h < 1) return "1 h restante";
-  if (h < 24) return Math.round(h) + " h restantes";
-  return "reste " + Math.ceil(h / 24) + " j";
-}
-function annDateFr(iso) {
-  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
-}
-
-async function afficherAnnonces() {
-  partenaireActuel = null;
-  app.innerHTML = `
-    <div class="entete"><button class="retour" id="retourAnn">←</button><span class="nom">🛒 Annonces</span></div>
-    <p class="annRegle">Gratuit · visible 3 jours · renouvelable en 1 clic<br>Maximum 3 annonces actives par membre</p>
-    <div id="listeAnn"><p style="color:var(--texte2);font-size:14px;text-align:center;margin-top:20px">Chargement…</p></div>
-    <button id="btnPublierAnn">＋ Publier une annonce</button>`;
-  retourAnn.onclick = () => accueil(monProfil);
-  btnPublierAnn.onclick = ecranPublierAnnonce;
-  const cont = document.getElementById("listeAnn");
-  const { data: rows, error } = await sb.from("annonces_tsiky")
-    .select("*").eq("actif", true).gt("expire_le", new Date().toISOString())
-    .order("publie_le", { ascending: false });
-  if (!cont) return;
-  if (error) {
-    cont.innerHTML = `<p style="color:var(--erreur);font-size:14px;text-align:center;margin:20px 0">Impossible de charger les annonces — ${erreurFrancaise(error)}<br>Si l'erreur parle de « table » ou de « fonction », le bloc SQL v31 n'est pas encore collé dans Supabase (demande-le à l'admin).</p>`;
-    return;
-  }
-  const liste = rows || [];
-  if (!liste.length) {
-    cont.innerHTML = `<p style="color:var(--texte2);font-size:14px;text-align:center;margin:20px 0">Aucune annonce pour l'instant.<br>Sois le premier à publier ! 🛒</p>`;
-    return;
-  }
-  const auteurs = [...new Set(liste.map(a => a.auteur_id))];
-  const { data: profs } = await sb.from("profiles").select("id,pseudo,avatar_url").in("id", auteurs);
-  const lesMienes = liste.filter(a => a.auteur_id === user.id).length;
-  cont.innerHTML = "";
-  if (lesMienes) {
-    const bandeau = document.createElement("p");
-    bandeau.className = "annTiming";
-    bandeau.textContent = "Tes annonces actives : " + lesMienes + " / 3";
-    cont.appendChild(bandeau);
-  }
-  liste.forEach(a => {
-    const p = (profs || []).find(x => x.id === a.auteur_id);
-    const div = document.createElement("div");
-    div.className = "annCarte";
-    div.innerHTML = `
-      <div class="ph">${a.photo_url ? `<img src="${a.photo_url}" alt="">` : "🏷️"}</div>
-      <div class="inf">
-        <div class="titre">${annEsc(a.titre)}</div>
-        <div class="prix">${annPrixTxt(a.prix)}</div>
-        <div class="qui">${annEsc(p && p.pseudo) || "Membre Tsiky"}</div>
-      </div>
-      <div class="annReste">${annDureeRestante(a.expire_le)}</div>`;
-    div.onclick = () => afficherAnnonce(a.id);
-    cont.appendChild(div);
-    if (a.photo_url) {
-      const im = div.querySelector("img");
-      if (im) { im.className = "clicPhoto"; im.onclick = (e) => { e.stopPropagation(); zoomPhoto(a.photo_url); }; }
-    }
-  });
-}
-
-function ecranPublierAnnonce() {
-  let fichierPhoto = null;
-  app.innerHTML = `
-    <div class="entete"><button class="retour" id="retourPubAnn">←</button><span class="nom">Publier une annonce</span></div>
-    <label>Titre <span style="font-weight:400;color:var(--texte2)">(3 à 80 caractères)</span></label>
-    <input id="annTitre" maxlength="80" placeholder="Ex : SYM 125 — très bon état">
-    <label>Description <span style="font-weight:400;color:var(--texte2)">(10 à 1000 caractères)</span></label>
-    <textarea id="annDesc" maxlength="1000" placeholder="Décris l'article, son état, où le voir…"></textarea>
-    <label>Prix en Ariary <span style="font-weight:400;color:var(--texte2)">(facultatif — vide = à débattre)</span></label>
-    <input id="annPrix" type="number" min="0" inputmode="numeric" placeholder="Ex : 45000">
-    <label>Photo <span style="font-weight:400;color:var(--texte2)">(facultative)</span></label>
-    <input type="file" id="annPhoto" accept="image/*" hidden>
-    <button id="btnAnnPhoto" class="secondaire">📷 Choisir une photo</button>
-    <div id="annApercu"></div>
-    <p class="annRegle">Gratuit · visible 3 jours · renouvelable en 1 clic<br>Ton pseudo Tsiky est déjà ton nom de vendeur</p>
-    <button id="btnEnvoyerAnn">Publier mon annonce</button>
-    <p class="erreur" id="errAnn"></p>`;
-  retourPubAnn.onclick = afficherAnnonces;
-  const inpPhoto = document.getElementById("annPhoto");
-  document.getElementById("btnAnnPhoto").onclick = () => inpPhoto.click();
-  inpPhoto.onchange = () => {
-    fichierPhoto = inpPhoto.files[0] || null;
-    document.getElementById("annApercu").innerHTML = fichierPhoto
-      ? `<div class="annPhotoZ"><img src="${URL.createObjectURL(fichierPhoto)}" alt=""></div>`
-      : "";
-  };
-  document.getElementById("btnEnvoyerAnn").onclick = async () => {
-    const err = document.getElementById("errAnn");
-    err.textContent = "";
-    const titre = document.getElementById("annTitre").value.trim();
-    const desc = document.getElementById("annDesc").value.trim();
-    const prixBrut = document.getElementById("annPrix").value.trim();
-    const prix = prixBrut === "" ? null : parseInt(prixBrut, 10);
-    if (titre.length < 3) { err.textContent = "Titre : au moins 3 caractères."; return; }
-    if (desc.length < 10) { err.textContent = "Description : au moins 10 caractères."; return; }
-    if (prix !== null && (isNaN(prix) || prix < 0)) { err.textContent = "Prix invalide — écris un montant en Ariary, ou laisse vide."; return; }
-    err.textContent = "Publication…";
-    let photo_url = null;
-    if (fichierPhoto) {
-      err.textContent = "Compression de la photo…";
-      let contenu = null;
-      try { contenu = await compresserImage(fichierPhoto, 800); } /* v31.1 : 800 px comme le chat — la photo d'un article doit se voir */
-      catch (e) { err.textContent = erreurFrancaise(e); return; }
-      const chemin = user.id + "/annonce_" + Date.now() + ".jpg";
-      err.textContent = "Envoi de la photo…";
-      const { error: errUp } = await uploaderFiable("fichiers", chemin, contenu, false, (n, s, pct) => { err.textContent = txtEssai("Envoi de la photo…", n, s, pct); });
-      if (errUp) { err.textContent = "Photo : " + erreurFrancaise(errUp); return; }
-      photo_url = sb.storage.from("fichiers").getPublicUrl(chemin).data.publicUrl;
-    }
-    const { data: nouvelId, error: errRpc } = await sb.rpc("publier_annonce_tsiky", {
-      p_titre: titre, p_description: desc, p_prix: prix, p_photo_url: photo_url
-    });
-    if (errRpc) { err.textContent = erreurFrancaise(errRpc); return; }
-    afficherAnnonces();
-  };
-}
-
-async function afficherAnnonce(id) {
-  app.innerHTML = `
-    <div class="entete"><button class="retour" id="retourDetAnn">←</button><span class="nom">Annonce</span></div>
-    <div id="detAnn"><p style="color:var(--texte2);font-size:14px;text-align:center;margin-top:20px">Chargement…</p></div>`;
-  retourDetAnn.onclick = afficherAnnonces;
-  const cont = document.getElementById("detAnn");
-  const { data: a, error } = await sb.from("annonces_tsiky").select("*").eq("id", id).maybeSingle();
-  if (!cont) return;
-  if (error || !a) {
-    cont.innerHTML = `<p style="color:var(--erreur);font-size:14px;text-align:center;margin:20px 0">Annonce introuvable — elle a peut-être été retirée.</p>`;
-    return;
-  }
-  const { data: vendeur } = await sb.from("profiles").select("id,pseudo,avatar_url").eq("id", a.auteur_id).maybeSingle();
-  const laMienne = a.auteur_id === user.id;
-  const expiree = new Date(a.expire_le).getTime() <= Date.now();
-  cont.innerHTML = `
-    <div class="annPhotoZ">${a.photo_url ? `<img src="${a.photo_url}" class="clicPhoto" alt="">` : "🏷️"}</div>
-    <div class="annTitreD">${annEsc(a.titre)}</div>
-    <div class="annPrixD">${annPrixTxt(a.prix)}</div>
-    <div class="annDesc">${annEsc(a.description)}</div>
-    <div class="annVendeur">
-      ${vendeur && vendeur.avatar_url ? `<img src="${vendeur.avatar_url}" class="clicPhoto" id="avVendeur" alt="">` : `<span class="rond-p">${((vendeur && vendeur.pseudo) || "?")[0].toUpperCase()}</span>`}
-      <div><b>${annEsc(vendeur && vendeur.pseudo) || "Membre Tsiky"}</b><small>Vendeur sur Tsiky — contact par le chat</small></div>
-    </div>
-    <p class="annTiming">Publié le ${annDateFr(a.publie_le)} · ${expiree ? "annonce expirée" : "expire le " + annDateFr(a.expire_le)}</p>
-    ${laMienne
-      ? `<button id="btnRenouv">♻️ Renouveler 3 jours</button>
-         <button id="btnRetirer" class="secondaire">Retirer cette annonce</button>
-         <p class="annMsgPre">Renouveler remet le compteur à 3 jours et remonte ton annonce en haut de la liste.</p>`
-      : `<button id="btnDiscuterAnn">💬 Discuter avec le vendeur</button>
-         <p class="annMsgPre">Le message est déjà écrit — tu n'as plus qu'à l'envoyer.</p>`}
-    <p class="erreur" id="errDetAnn"></p>`;
-  if (a.photo_url) {
-    const im = cont.querySelector(".annPhotoZ img");
-    if (im) im.onclick = () => zoomPhoto(a.photo_url);
-  }
-  const err = document.getElementById("errDetAnn");
-  if (!laMienne) {
-    document.getElementById("btnDiscuterAnn").onclick = async () => {
-      err.textContent = "";
-      if (!vendeur) { err.textContent = "Le vendeur n'a plus de profil actif."; return; }
-      err.textContent = "Ouverture de la discussion…";
-      await ouvrirConversation(vendeur);
-      const t = document.getElementById("txtMsg");
-      if (t) t.value = "Salama ! Je suis intéressé par ton annonce : « " + a.titre + " ». Elle est encore disponible ?";
-    };
-  } else {
-    document.getElementById("btnRenouv").onclick = async () => {
-      err.textContent = "Renouvellement…";
-      const { error: errRpc } = await sb.rpc("renouveler_annonce_tsiky", { p_id: a.id });
-      if (errRpc) { err.textContent = erreurFrancaise(errRpc); return; }
-      afficherAnnonce(a.id);
-    };
-    document.getElementById("btnRetirer").onclick = async () => {
-      if (!confirm("Retirer « " + a.titre + " » ? Personne ne la verra plus.")) return;
-      err.textContent = "Retrait…";
-      const { error: errSup } = await sb.from("annonces_tsiky").delete().eq("id", a.id);
-      if (errSup) { err.textContent = erreurFrancaise(errSup); return; }
-      afficherAnnonces();
-    };
-  }
-}
-
-/* ---------- v34 : le GUIDE scolaire de Binou ----------
-   Le Guide vit sur sa propre page GitHub Pages. DÉCISION du 01/12 (avec
-   Binou) : tant que le chargement du Guide reste lourd (11 Mo de cours
-   re-téléchargés à chaque ouverture), on NE l'incruste PAS dans Tsiky —
-   le bouton ouvre le Guide en plein écran dans un nouvel onglet, où il
-   tourne à sa vraie taille. Quand le chargement sera allégé (service
-   worker réparé + chargement intelligent), on remettra l'incrustation :
-   il suffira de recoller un petit écran ici. */
-const URL_GUIDE = "https://tomainazo2580.github.io/guide/";
-
-function afficherGuide() {
-  try {
-    window.open(URL_GUIDE, "_blank", "noopener");
-  } catch (_) {
-    /* si l'app bloque l'ouverture, on change d'adresse : le navigateur
-       ouvre le Guide, Tsiky reste ouverte derrière */
-    try { location.href = URL_GUIDE; } catch (_2) {}
-  }
-}
-
-/* ---------- Partager Tsiky (QR code) ---------- */
-function afficherPartage() {
-  const v = document.createElement("div");
-  v.className = "voile";
-  v.innerHTML = `
-    <div class="popup">
-      <button class="croix" id="pFermer">✕</button>
-      <h2 style="margin-bottom:6px">Partager Tsiky</h2>
-      <p style="font-size:14px;color:var(--texte2)">Ton ami scanne ce QR Code avec l'appareil photo de son téléphone : Tsiky s'ouvre et il peut s'inscrire.</p>
-      <div id="qrBox"></div>
-      <div class="lienApp">${URL_APP}</div>
-      <button id="pCopier">Copier le lien</button>
-      <button id="pEnvoyer" class="secondaire">Envoyer le lien</button>
-      <button id="pQuitter" class="secondaire">Fermer</button>
-    </div>`;
-  document.body.appendChild(v);
-  document.getElementById("pFermer").onclick = () => v.remove();
-  document.getElementById("pQuitter").onclick = () => v.remove();
-
-  if (typeof QRCode !== "undefined") {
-    new QRCode(document.getElementById("qrBox"), {
-      text: URL_APP, width: 240, height: 240,
-      colorDark: "#0f172a", colorLight: "#ffffff",
-      correctLevel: QRCode.CorrectLevel.M
-    });
-  } else {
-    document.getElementById("qrBox").innerHTML = `<p style="font-size:13px;color:var(--erreur)">QR indisponible — copie le lien ci-dessous.</p>`;
-  }
-
-  document.getElementById("pCopier").onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(URL_APP);
-      document.getElementById("pCopier").textContent = "Copié !";
-    } catch (e) {
-      prompt("Copie ce lien :", URL_APP);
-    }
-    setTimeout(() => document.getElementById("pCopier").textContent = "Copier le lien", 2000);
-  };
-
-  document.getElementById("pEnvoyer").onclick = async () => {
-    const texte = "Rejoins-moi sur Tsiky, le chat léger de Madagascar ! " + URL_APP;
-    if (navigator.share) {
-      try { await navigator.share({ title: "Tsiky", text: texte, url: URL_APP }); } catch (e) {}
-    } else {
-      const bon = await copierTexte(texte);
-      if (bon) alert("Message + lien copiés — colle-les dans ton message à ton ami.");
-      else prompt("Copie ce message :", texte);
-    }
-  };
-}
-
-/* ---------- v30.1 : Inviter un ami — la fenêtre ANTI-FACEBOOK ----------
-   Constat de terrain (v30) : partagé vers Facebook, le message pré-écrit est
-   JETÉ et Facebook ouvre un composeur de PUBLICATION (leur anti-spam : seul
-   l'URL passe). Tsiky ne peut pas forcer Facebook. Solution : le message est
-   affiché EN CLAIR avec un bouton COPIER qui marche partout — sur Facebook on
-   colle soi-même, par SMS/Messenger tout part déjà écrit. Plus de perte. */
-const TEXTE_INVITATION = "Salama ! Je t'invite sur Tsiky 🇲🇬 — la messagerie malgache légère : messages, photos, 0 crédit SMS. Installe-la ici : ";
-async function copierTexte(texte) {
-  try { await navigator.clipboard.writeText(texte); return true; } catch (e) {}
-  try {
-    const z = document.createElement("textarea");
-    z.value = texte;
-    z.style.cssText = "position:fixed;top:0;left:0;opacity:0";
-    document.body.appendChild(z);
-    z.focus(); z.select();
-    const bon = document.execCommand("copy");
-    z.remove();
-    return bon;
-  } catch (e2) { return false; }
-}
-function inviterAmi() {
-  const texte = TEXTE_INVITATION + URL_APP;
-  const v = document.createElement("div");
-  v.className = "voile";
-  v.innerHTML = `
-    <div class="popup" style="text-align:left">
-      <button class="croix" id="ivFermer">✕</button>
-      <h2 style="margin-bottom:4px">Inviter un ami 🎁</h2>
-      <p style="font-size:13px;color:var(--texte2);margin-bottom:8px">Ton message d'invitation — copie-le et colle-le où tu veux :</p>
-      <div class="msgInvit">${TEXTE_INVITATION}<b style="word-break:break-all">${URL_APP}</b></div>
-      <button id="ivCopier">Copier le message</button>
-      <button id="ivPartager" class="secondaire">Partager… (SMS, Messages…)</button>
-      <p class="astuceInvit">💡 Astuce Facebook : quand tu partages vers Facebook, il garde seulement le lien — colle le message toi-même avant de publier. Par SMS ou Messenger, tout part déjà écrit.</p>
-      <p class="erreur" id="ivErr"></p>
-    </div>`;
-  document.body.appendChild(v);
-  document.getElementById("ivFermer").onclick = () => v.remove();
-  document.getElementById("ivCopier").onclick = async () => {
-    const b = document.getElementById("ivCopier");
-    const bon = await copierTexte(texte);
-    if (bon) {
-      b.textContent = "✓ Copié ! Colle-le où tu veux";
-    } else {
-      document.getElementById("ivErr").textContent = "Copie manuelle : appuie longuement sur le message ci-dessus.";
-    }
-    setTimeout(() => { b.textContent = "Copier le message"; }, 2500);
-  };
-  document.getElementById("ivPartager").onclick = async () => {
-    if (navigator.share) {
-      try { await navigator.share({ title: "Tsiky", text: texte, url: URL_APP }); }
-      catch (e) { if (e && e.name === "AbortError") return; }
-    } else {
-      const bon = await copierTexte(texte);
-      document.getElementById("ivErr").textContent = bon
-        ? "Message copié — colle-le dans ton message à ton ami."
-        : "Copie le message ci-dessus avec un appui long.";
-    }
-  };
-}
-
-/* ---------- v30 : Membre fondateur (les 100 premiers inscrits) ---------- */
-let rangFondateur = null; /* null = pas encore calculé · false = au-delà de 100 · nombre = rang */
-async function calculerRangFondateur() {
-  if (rangFondateur !== null) return rangFondateur;
-  try {
-    const { data, error } = await sb.from("profiles")
-      .select("id, created_at").order("created_at", { ascending: true }).limit(100);
-    if (error || !data) { rangFondateur = false; return rangFondateur; }
-    const i = data.findIndex(p => p.id === user.id);
-    rangFondateur = (i >= 0) ? (i + 1) : false;
-  } catch (e) { rangFondateur = false; }
-  return rangFondateur;
-}
-function afficherBadgeFondateur(rang) {
-  const zone = document.getElementById("zoneFondateur");
-  if (!zone || rang === false || !rang) return;
-  zone.innerHTML = `<span class="badgeFondateur">⭐ Membre fondateur · N° ${rang} sur 100</span>`;
-}
-
-/* ---------- Liste des discussions ---------- */
-async function afficherDiscussions() {
-  partenaireActuel = null;
-  app.innerHTML = `
-    <div class="entete"><button class="retour" id="retourAcc">←</button><span class="nom">Mes discussions</span></div>
-    <div id="listeDisc"><p style="color:var(--texte2);font-size:14px;text-align:center;margin-top:20px">Chargement…</p></div>
-    <button id="btnNouveau">Nouvelle discussion</button>`;
-  retourAcc.onclick = () => accueil(monProfil);
-  btnNouveau.onclick = afficherNouveauContact;
-  await recalculerNonLus();
-  /* v28 : plafond 2000 messages récents — la liste reste légère après des mois */
-  const { data: msgs, error: errMsgs } = await sb.from("messages")
-    .select("sender_id,receiver_id,created_at")
-    .or("sender_id.eq." + user.id + ",receiver_id.eq." + user.id)
-    .order("created_at", { ascending: false }).limit(2000);
-  const ordre = [], vus = new Set();
-  (msgs || []).forEach(m => {
-    const pid = m.sender_id === user.id ? m.receiver_id : m.sender_id;
-    if (!vus.has(pid)) { vus.add(pid); ordre.push(pid); }
-  });
-  const cont = document.getElementById("listeDisc");
-  if (!cont) return;
-  if (errMsgs) {
-    cont.innerHTML = `<p style="color:var(--erreur);font-size:14px;text-align:center;margin:20px 0">Impossible de charger tes discussions — ${erreurFrancaise(errMsgs)}</p>`;
-    return;
-  }
-  if (!ordre.length) {
-    cont.innerHTML = `<p style="color:var(--texte2);font-size:14px;text-align:center;margin:20px 0">Aucune discussion.<br>Commence par un contact !</p>`;
-    return;
-  }
-  const { data: profs, error: errProfs } = await sb.from("profiles").select("*").in("id", ordre);
-  if (errProfs) {
-    cont.innerHTML = `<p style="color:var(--erreur);font-size:14px;text-align:center;margin:20px 0">Impossible de charger les profils — ${erreurFrancaise(errProfs)}</p>`;
-    return;
-  }
-  cont.innerHTML = "";
-  ordre.forEach(pid => {
-    const p = (profs || []).find(x => x.id === pid);
-    if (!p) return;
-    const div = document.createElement("div");
-    div.className = "contact-item";
-    div.innerHTML = `
-      ${p.avatar_url ? `<img src="${p.avatar_url}">` : `<span class="rond-p">${(p.pseudo || "?")[0].toUpperCase()}</span>`}
-      <div class="infos"><div class="nom2">${p.pseudo}</div><div class="tel2">${p.phone || ""}</div></div>
-      ${nonLus[p.id] ? `<span class="pastille">${nonLus[p.id]}</span>` : ""}`;
-    div.onclick = () => ouvrirConversation(p);
-    cont.appendChild(div);
-    if (p.avatar_url) {
-      const im = div.querySelector("img");
-      if (im) { im.className = "clicPhoto"; im.onclick = (e) => { e.stopPropagation(); zoomPhoto(p.avatar_url); }; }
-    }
-  });
-}
-
-/* ---------- Nouveau contact ---------- */
-function afficherNouveauContact() {
-  app.innerHTML = `
-    <div class="entete"><button class="retour" id="retourAcc">←</button><span class="nom">Nouvelle discussion</span></div>
-    <div class="zonePub" id="pubNouveau"></div>
-    <label>Numéro de ton ami</label>
-    <input id="numAmi" type="tel" placeholder="034 00 000 00">
-    <button id="btnChercher">Chercher</button>
-    <p class="erreur" id="err"></p>`;
-  retourAcc.onclick = () => accueil(monProfil);
-  remplirZonePub("pubNouveau", "nouveau", 1);
-  btnChercher.onclick = async () => {
-    const err = document.getElementById("err");
-    err.textContent = "";
-    const num = normaliserNumero(document.getElementById("numAmi").value);
-    if (!num) { err.textContent = "Numéro invalide. Exemple : 034 00 000 00"; return; }
-    if (num === monProfil.phone) { err.textContent = "C'est ton propre numéro."; return; }
-    err.textContent = "Recherche…";
-    const { data: p } = await sb.from("profiles").select("*").eq("phone", num).maybeSingle();
-    if (!p) { err.textContent = "Aucun compte Tsiky avec ce numéro. Dis-lui de s'inscrire !"; return; }
-    ouvrirConversation(p);
-  };
-}
-
-/* ---------- Conversation ---------- */
-async function ouvrirConversation(partenaire) {
-  partenaireActuel = partenaire;
-  const { data: bloc, error: errBloc } = await sb.from("blocks").select("*")
-    .eq("blocker_id", user.id).eq("blocked_id", partenaire.id).maybeSingle();
-  const bloque = !errBloc && !!bloc;
-  app.innerHTML = `
-    <div class="entete">
-      <button class="retour" id="retourDisc">←</button>
-      ${partenaire.avatar_url ? `<img class="clicPhoto" id="avatarPair" src="${partenaire.avatar_url}" title="Agrandir">` : `<span class="rond-p">${(partenaire.pseudo || "?")[0].toUpperCase()}</span>`}
-      <span class="nom">${partenaire.pseudo}</span>
-      <button class="btnBloc" id="btnBloc" title="Bloquer">${bloque ? "✅" : "🚫"}</button>
-    </div>
-    <div class="zone-msgs" id="zoneMsgs"><p style="color:var(--texte2);font-size:13px;text-align:center">Chargement…</p></div>
-    ${bloque
-      ? `<p class="erreur">Tu as bloqué ce contact. Débloque-le (bouton vert) pour discuter.</p>`
-      : `<div class="barre-envoi">
-          <textarea id="txtMsg" rows="1" placeholder="Écris ton message…"></textarea>
-          <button id="btnPJ" class="secondaire" title="Joindre un fichier" aria-label="Joindre un fichier"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
-          <button id="btnEnvoyer" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
-        </div>
-        <input type="file" id="fichierMsg" accept="image/*" multiple hidden>
-        <input type="file" id="fichierCam" accept="image/*" capture="environment" hidden>
-        <input type="file" id="fichierDoc" accept="application/pdf,.pdf" hidden>
-        <p class="erreur" id="errMsg"></p>`}`;
-  retourDisc.onclick = afficherDiscussions;
-  if (partenaire.avatar_url) document.getElementById("avatarPair").onclick = () => zoomPhoto(partenaire.avatar_url);
-  btnBloc.onclick = async () => {
-    let errBloc2 = null; /* v28 : un blocage raté n'est plus silencieux */
-    if (bloque) {
-      const r = await sb.from("blocks").delete().eq("blocker_id", user.id).eq("blocked_id", partenaire.id);
-      errBloc2 = r.error;
-    } else {
-      if (!confirm("Bloquer " + partenaire.pseudo + " ? Il ne pourra plus t'écrire.")) return;
-      const r = await sb.from("blocks").insert({ blocker_id: user.id, blocked_id: partenaire.id });
-      errBloc2 = r.error;
-    }
-    if (errBloc2) { alert("Impossible : " + erreurFrancaise(errBloc2)); return; }
-    ouvrirConversation(partenaire);
-  };
-  if (bloque) return;
-  /* v27 : les boutons d'envoi sont branchés AVANT le chargement de l'historique —
-     même si l'historique échoue, on peut toujours écrire */
-  btnEnvoyer.onclick = envoyerTexte;
-  /* v30.1 : la ligne d'écriture est une vraie zone de texte multi-lignes —
-     sur ordinateur Enter envoie (Shift+Enter = nouvelle ligne) ; sur téléphone
-     Enter fait une nouvelle ligne et on envoie avec le bouton ➤. La zone
-     grandit toute seule jusqu'à ~5 lignes, puis le texte défile dedans. */
-  txtMsg.addEventListener("keydown", e => {
-    if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(min-width: 700px)").matches) {
-      e.preventDefault();
-      envoyerTexte();
-    }
-  });
-  txtMsg.addEventListener("input", () => {
-    txtMsg.style.height = "auto";
-    txtMsg.style.height = Math.min(txtMsg.scrollHeight, 120) + "px";
-  });
-  btnPJ.onclick = choisirPieceJointe;
-  fichierMsg.onchange = () => envoyerDepuis(fichierMsg);
-  fichierCam.onchange = () => envoyerDepuis(fichierCam);
-  fichierDoc.onchange = envoyerDocument;
-  /* v28 : les 500 messages les plus RÉCENTS seulement (ordre inversé ensuite) —
-     un téléphone reste rapide même après des mois de discussion */
-  const { data: msgs, error: errMsgs } = await sb.from("messages").select("*")
-    .or("and(sender_id.eq." + user.id + ",receiver_id.eq." + partenaire.id + "),and(sender_id.eq." + partenaire.id + ",receiver_id.eq." + user.id + ")")
-    .order("created_at", { ascending: false }).limit(500);
-  const zone = document.getElementById("zoneMsgs");
-  if (!zone) return;
-  if (errMsgs) {
-    zone.innerHTML = `<p style="color:var(--erreur);font-size:13px;text-align:center">Impossible de charger l'historique — ${erreurFrancaise(errMsgs)}<br>Mais tu peux quand même écrire ci-dessous.</p>`;
-    return;
-  }
-  zone.innerHTML = "";
-  (msgs || []).reverse().forEach(ajouterBulle);
-  defilerBas();
-  marquerLu(partenaire.id);
-}
-
-/* ---------- Choix de la pièce jointe ---------- */
-function choisirPieceJointe() {
-  const v = document.createElement("div");
-  v.className = "voile";
-  v.innerHTML = `
-    <div class="popup">
-      <h2 style="margin-bottom:2px">Joindre un fichier</h2>
-      <button id="cCam">Prendre une photo</button>
-      <button id="cGal" class="secondaire">Choisir dans la galerie</button>
-      <p style="font-size:12px;color:var(--texte2);margin:4px 0 0">Astuce : dans la galerie, tu peux choisir plusieurs photos d'un coup (jusqu'à 5).</p>
-      <button id="cDoc" class="secondaire">Document PDF (max 10 Mo)</button>
-      <button id="cAnn" class="secondaire">Annuler</button>
-    </div>`;
-  document.body.appendChild(v);
-  document.getElementById("cCam").onclick = () => { v.remove(); document.getElementById("fichierCam").click(); };
-  document.getElementById("cGal").onclick = () => { v.remove(); document.getElementById("fichierMsg").click(); };
-  document.getElementById("cDoc").onclick = () => { v.remove(); document.getElementById("fichierDoc").click(); };
-  document.getElementById("cAnn").onclick = () => v.remove();
-}
-
-function ajouterBulle(m) {
-  const zone = document.getElementById("zoneMsgs");
-  if (!zone) return;
-  const div = document.createElement("div");
-  div.className = "bulle " + (m.sender_id === user.id ? "moi" : "autre");
-  const h = new Date(m.created_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-  let c = "";
-  if (m.media_type === "image" && m.media_url) c += `<img src="${m.media_url}">`;
-  if (m.media_type === "file" && m.media_url) {
-    const nom = (m.content || "Document").replace(/</g, "&lt;");
-    c += `<a class="docLien" href="${m.media_url}" target="_blank" rel="noopener">${nom}</a>`;
-  }
-  /* v34 : les jeux sont retirés — les vieilles invitations restent lisibles
-     comme une petite note grise dans l'historique du chat */
-  if (m.media_type === "jeu") c += `<div style="font-size:12px;color:var(--texte2);font-style:italic">🎮 Invitation à jouer (les jeux ont été retirés)</div>`;
-  if (m.content && m.media_type !== "file" && m.media_type !== "jeu") c += `<div>${m.content.replace(/</g, "&lt;")}</div>`;
-  /* v30.4 : ✓ = envoyé, ✓✓ = lu (sur MES bulles uniquement) */
-  if (m.sender_id === user.id) c += `<div class="heure">${h}<span class="etatLu${m.lu ? " lu" : ""}">${m.lu ? "✓✓" : "✓"}</span></div>`;
-  else c += `<div class="heure">${h}</div>`;
-  div.innerHTML = c;
-  const im = div.querySelector("img");
-  if (im && m.media_url) { im.className = "clicPhoto"; im.onclick = () => zoomPhoto(m.media_url); }
-  zone.appendChild(div);
-}
-
-function defilerBas() {
-  const zone = document.getElementById("zoneMsgs");
-  if (zone) zone.scrollTop = zone.scrollHeight;
-}
-
-/* v27 : au retour sur l'app, on récupère les messages manqués (le temps réel
-   peut dormir quand le téléphone met Tsiky en arrière-plan) */
-async function rafraichirConversation() {
-  if (!user || !partenaireActuel || envoiEnCours) return;
-  const zone = document.getElementById("zoneMsgs");
-  if (!zone || !document.getElementById("txtMsg")) return;
-  const { data: msgs, error } = await sb.from("messages").select("*")
-    .or("and(sender_id.eq." + user.id + ",receiver_id.eq." + partenaireActuel.id + "),and(sender_id.eq." + partenaireActuel.id + ",receiver_id.eq." + user.id + ")")
-    .order("created_at", { ascending: false }).limit(500);
-  if (error || !msgs) return;
-  /* v30.4 : on redessine aussi quand un « lu » a changé (le nombre de
-     bulles, lui, n'a pas bougé — d'où la signature longue) */
-  const sig = msgs.length + ":" + msgs.filter(m => m.sender_id === user.id && m.lu).length;
-  if (sig !== zone.dataset.sig) {
-    zone.dataset.sig = sig;
-    zone.innerHTML = "";
-    msgs.reverse().forEach(ajouterBulle);
-    defilerBas();
-    marquerLu(partenaireActuel.id);
-  }
-}
-
-async function envoyerTexte() {
-  const txt = document.getElementById("txtMsg");
-  const err = document.getElementById("errMsg");
-  const contenu = txt.value.trim();
-  if (!contenu || envoiEnCours || !partenaireActuel) return;
-  envoiEnCours = true;
-  try {
-    txt.value = "";
-    txt.style.height = "auto";
-    const { data, error } = await sb.from("messages").insert({
-      sender_id: user.id, receiver_id: partenaireActuel.id, content: contenu
-    }).select().single();
-    if (error) {
-      txt.value = contenu; /* v27 : le texte tapé n'est jamais perdu */
-      const m = (error.message || "").toLowerCase();
-      err.textContent = (m.includes("row-level") || m.includes("policy"))
-        ? "Impossible d'envoyer — ce contact t'a peut-être bloqué, ou ta session a expiré (déconnecte-toi puis reconnecte-toi)."
-        : "Message : " + erreurFrancaise(error);
-      return;
-    }
-    ajouterBulle(data);
-    defilerBas();
-    envoyerPush(partenaireActuel.id, { t: "msg", p: (monProfil && monProfil.pseudo) || "Un membre", b: contenu }); /* v30.4 */
-  } finally { envoiEnCours = false; }
-}
-
-/* v30.3 : PHOTOS MULTIPLES — la galerie permet de choisir plusieurs photos
-   d'un coup (5 maximum : au-delà, ça pèse sur les réseaux lents et les
-   forfaits). Chaque photo part dans SA bulle, l'une après l'autre, avec un
-   suivi lisible à chaque étape. Une photo qui échoue n'empêche PAS les
-   suivantes : à la fin, le message dit exactement laquelle réessayer. */
-const MAX_PHOTOS_ENVOI = 5;
-
-async function envoyerDepuis(input) {
-  const err = document.getElementById("errMsg");
-  if (!input.files || !input.files.length || envoiEnCours || !partenaireActuel) return;
-  const liste = Array.from(input.files).slice(0, MAX_PHOTOS_ENVOI);
-  const ignorees = input.files.length - liste.length;
-  envoiEnCours = true;
-  const ratees = [];
-  try {
-    for (let i = 0; i < liste.length; i++) {
-      const avant = "Photo " + (i + 1) + "/" + liste.length;
-      try {
-        if (err) err.textContent = avant + " — préparation…";
-        let contenu = null;
-        try { contenu = await compresserImage(liste[i], 800); }
-        catch (e) { throw new Error(erreurFrancaise(e)); }
-        const chemin = user.id + "/msg_" + Date.now() + "_" + i + ".jpg";
-        const { error: errUp } = await uploaderFiable("fichiers", chemin, contenu, false, (n, s, pct) => { if (err) err.textContent = avant + " — " + txtEssai("envoi", n, s, pct); });
-        if (errUp) throw new Error(erreurFrancaise(errUp));
-        if (err) err.textContent = avant + " — enregistrement…";
-        const url = sb.storage.from("fichiers").getPublicUrl(chemin).data.publicUrl;
-        const { data, error } = await sb.from("messages").insert({
-          sender_id: user.id, receiver_id: partenaireActuel.id, media_url: url, media_type: "image"
-        }).select().single();
-        if (error) throw new Error(erreurFrancaise(error));
-        ajouterBulle(data);
-        defilerBas();
-        envoyerPush(partenaireActuel.id, { t: "msg", p: (monProfil && monProfil.pseudo) || "Un membre", b: "📷 Photo" }); /* v30.4 */
-      } catch (e) {
-        ratees.push("photo " + (i + 1) + " : " + ((e && e.message) || "erreur inconnue"));
+      // Envoi silencieux : le service worker vérifie lui-même
+      // ce qui manque déjà en cache et ne télécharge que le reste.
+      // En cas de coupure, la prochaine ouverture complète l'oubli.
+      function preparerHorsLigne() {
+        if (
+          !controleur ||
+          !applicationChargee ||
+          !navigator.onLine
+        ) {
+          return;
+        }
+        try {
+          var canal = new MessageChannel();
+          controleur.postMessage(
+            {
+              type: 'PREPARER_HORS_LIGNE',
+              fichiers: construireListeHorsLigne()
+            },
+            [canal.port2]
+          );
+        } catch (erreur) {
+          // Silencieux : réessayé à la prochaine ouverture.
+        }
       }
-    }
-    if (err) {
-      if (ratees.length === 0) err.textContent = "";
-      else err.textContent = "Pas " + (ratees.length > 1 ? "envoyées — " : "envoyée — ") + ratees.join(" · ") + ". Les autres sont bien parties : réessaie avec celle" + (ratees.length > 1 ? "s" : "") + "-là.";
-    }
-    if (ignorees > 0 && err) {
-      err.textContent = "Maximum " + MAX_PHOTOS_ENVOI + " photos par envoi (" + ignorees + " ignorée" + (ignorees > 1 ? "s" : "") + "). " + err.textContent;
-    }
-  } finally { envoiEnCours = false; input.value = ""; }
-}
 
-async function envoyerDocument() {
-  const input = document.getElementById("fichierDoc");
-  const f = input.files[0];
-  const err = document.getElementById("errMsg");
-  if (!f || envoiEnCours || !partenaireActuel) return;
-  envoiEnCours = true;
-  try {
-    if (f.size > 10 * 1024 * 1024) { if (err) err.textContent = "Fichier trop lourd — 10 Mo maximum."; return; }
-    if (err) err.textContent = "Envoi du document…";
-    /* v28 : plus d'espaces dans les noms — les liens des documents restent propres */
-    const nomPropre = (f.name || "document.pdf").replace(/[^\w.\-()]/g, "_");
-    const chemin = user.id + "/doc_" + Date.now() + "_" + nomPropre;
-    const { error: errUp } = await uploaderFiable("fichiers", chemin, f, false, (n, s, pct) => { if (err) err.textContent = txtEssai("Envoi du document…", n, s, pct); });
-    if (errUp) { if (err) err.textContent = "Document : " + erreurFrancaise(errUp); return; }
-    if (err) err.textContent = "Enregistrement du message…";
-    const url = sb.storage.from("fichiers").getPublicUrl(chemin).data.publicUrl;
-    const { data, error } = await sb.from("messages").insert({
-      sender_id: user.id, receiver_id: partenaireActuel.id, media_url: url, media_type: "file", content: f.name || "Document"
-    }).select().single();
-    if (error) { if (err) err.textContent = "Message : " + erreurFrancaise(error); return; }
-    if (err) err.textContent = "";
-    ajouterBulle(data);
-    defilerBas();
-    envoyerPush(partenaireActuel.id, { t: "msg", p: (monProfil && monProfil.pseudo) || "Un membre", b: "📄 " + (f.name || "Document") }); /* v30.4 */
-  } finally { envoiEnCours = false; input.value = ""; }
-}
+      function actualiserControleur() {
+        controleur = navigator.serviceWorker.controller;
+        if (controleur) {
+          preparerHorsLigne();
+        }
+      }
 
-/* ---------- Bandeaux pub (fenêtre inscription + nouvelle discussion) ---------- */
-let cachePubs = null, cachePubsLe = 0;
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener(
+          'controllerchange',
+          actualiserControleur
+        );
+        navigator.serviceWorker
+          .register('service-worker.js')
+          .then(function () {
+            return navigator.serviceWorker.ready;
+          })
+          .then(function () {
+            actualiserControleur();
+          })
+          .catch(function () {
+            // Silencieux : l'app reste utilisable en ligne.
+          });
+      }
 
-async function chargerPubsFenetres() {
-  if (cachePubs && Date.now() - cachePubsLe < 6 * 3600 * 1000) return cachePubs;
-  const { data } = await sb.from("annonces").select("*").eq("actif", true)
-    .order("created_at", { ascending: false });
-  cachePubs = data || [];
-  cachePubsLe = Date.now();
-  return cachePubs;
-}
+      window.addEventListener('online', preparerHorsLigne);
 
-function lienCorrect(l) {
-  const l2 = (l || "").trim();
-  if (!l2) return null;
-  return /^https?:\/\//i.test(l2) ? l2 : "https://" + l2;
-}
-
-function contenuBandeauPub(a) {
-  const lien = lienCorrect(a.lien);
-  let c = "";
-  if (a.image_url) c += `<div class="imgBanPub"><img src="${a.image_url}" alt="Publicité"></div>`;
-  c += `<h3>${a.titre}</h3><p>${a.message}</p>`;
-  if (lien) c += `<a class="btnLienPub" href="${lien}" target="_blank" rel="noopener">Découvrir</a>`;
-  return `<div class="bannierePub">${c}</div>`;
-}
-
-/* Annonces d'un espace = celles marquées pour cet espace (+ "toutes" pour compat) */
-function pubsPourEspace(pubs, espace) {
-  return pubs.filter(a => a.emplacement === espace || a.emplacement === "toutes" || !a.emplacement);
-}
-
-async function remplirZonePub(idZone, espace, rang) {
-  const zone = document.getElementById(idZone);
-  if (!zone) return;
-  const pubs = await chargerPubsFenetres();
-  const liste = pubsPourEspace(pubs, espace);
-  if (!liste.length) { zone.innerHTML = ""; zone.style.display = "none"; return; }
-  const jour = Math.floor(Date.now() / 86400000);
-  const a = liste[(jour + rang) % liste.length];
-  zone.innerHTML = contenuBandeauPub(a);
-  zone.style.display = "block";
-}
-
-/* ---------- Rafraîchit les bandeaux quand on revient sur l'app ---------- */
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState !== "visible") return;
-  rafraichirConversation(); /* v27 : on rattrape ce qui a été raté en arrière-plan */
-  if (document.getElementById("pubAuth")) remplirZonePub("pubAuth", "inscription", 0);
-  if (document.getElementById("pubNouveau")) remplirZonePub("pubNouveau", "nouveau", 1);
-});
-
-/* ---------- Popup pub (1 fois par jour max) ---------- */
-async function verifierAnnonce() {
-  const pubs = await chargerPubsFenetres();
-  const liste = pubsPourEspace(pubs, "accueil");
-  if (!liste.length) return;
-  const jour = Math.floor(Date.now() / 86400000);
-  const a = liste[jour % liste.length];
-  const vu = JSON.parse(localStorage.getItem("tsiky_pub_vu") || "{}");
-  if (vu.id === a.id && vu.jour === new Date().toDateString()) return;
-  let lienOk = null;
-  if (a.lien && a.lien.trim()) {
-    lienOk = a.lien.trim();
-    if (!/^https?:\/\//i.test(lienOk)) lienOk = "https://" + lienOk;
-  }
-  zonePopup.innerHTML = `
-    <div class="voile">
-      <div class="popup">
-        <button class="croix" id="fermerPub">✕</button>
-        ${a.image_url ? `<div class="imgPub"><img src="${a.image_url}"></div>` : ""}
-        <h2>${a.titre}</h2>
-        <p style="color:var(--texte);font-size:15px;margin:8px 0 12px">${a.message}</p>
-        ${lienOk ? `<a class="btnLienPub" id="btnLien" href="${lienOk}" target="_blank" rel="noopener">Découvrir</a>` : ""}
-      </div>
-    </div>`;
-  fermerPub.onclick = () => {
-    zonePopup.innerHTML = "";
-    localStorage.setItem("tsiky_pub_vu", JSON.stringify({ id: a.id, jour: new Date().toDateString() }));
-  };
-}
-
-/* ---------- Espace admin ---------- */
-const NOMS_EMPLACEMENTS = { accueil: "Popup accueil", inscription: "Fen. inscription", nouveau: "Nouv. discussion", toutes: "Partout" };
-
-function afficherAdmin() {
-  app.innerHTML = `
-    <h1>Admin</h1>
-    <p class="sous">Crée et gère tes annonces</p>
-    <button id="btnResetMdp" class="secondaire">Mot de passe oublié d'un membre</button>
-    <label>Titre</label>
-    <input id="aTitre" placeholder="Ex : Découvre Namako !">
-    <label>Message</label>
-    <textarea id="aMessage" placeholder="Révise plus intelligemment pour le BEPC…"></textarea>
-    <label>Image (optionnel)</label>
-    <input id="aImage" type="file" accept="image/*">
-    <label>Lien à ouvrir (optionnel)</label>
-    <input id="aLien" type="url" placeholder="https://namako.workers.dev">
-    <label>Où la publier ? (la pub reste dans cet espace)</label>
-    <select id="aEmpl">
-      <option value="accueil">Popup de l'accueil</option>
-      <option value="inscription">Fenêtre d'inscription (nouveaux visiteurs)</option>
-      <option value="nouveau">Écran nouvelle discussion</option>
-      <option value="toutes">Partout (tourne dans les 3 espaces)</option>
-    </select>
-    <button id="btnPublier">Publier l'annonce</button>
-    <p class="erreur" id="err"></p>
-    <p class="info" id="ok"></p>
-    <h2>Annonces existantes</h2>
-    <div id="liste"><p style="color:var(--texte2);font-size:14px">Chargement…</p></div>
-    <button id="retour" class="secondaire">← Retour</button>`;
-  btnPublier.onclick = publierAnnonce;
-  btnResetMdp.onclick = fenetreResetMdp;
-  retour.onclick = () => accueil(monProfil);
-  chargerListe();
-}
-
-/* ---------- v30.1 : réinitialiser le mot de passe d'un membre ----------
-   Le mot de passe d'un AUTRE compte ne se change jamais depuis le navigateur
-   (règle de sécurité Supabase). Tsiky appelle donc une petite fonction
-   stockée DANS la base Supabase : reinit_mot_de_passe. Elle reconnaît
-   l'admin toute seule (profil role = admin) — zéro code secret à retenir,
-   zéro serveur à déployer. Installée UNE fois par Binou : SQL Editor →
-   coller le bloc fourni avec la v30.1 → Run. */
-function fenetreResetMdp() {
-  const v = document.createElement("div");
-  v.className = "voile";
-  v.innerHTML = `
-    <div class="popup" style="text-align:left">
-      <button class="croix" id="rmFermer">✕</button>
-      <h2 style="margin-bottom:4px">Mot de passe oublié d'un membre</h2>
-      <p style="font-size:13px;color:var(--texte2);margin-bottom:4px">Il repart avec un mot de passe temporaire — il le changera ensuite depuis l'accueil.</p>
-      <label>Numéro du membre</label>
-      <input id="rmNum" type="tel" placeholder="034 00 000 00">
-      <label>Nouveau mot de passe temporaire</label>
-      <input id="rmMdp" placeholder="6 caractères minimum">
-      <button id="rmProposer" class="secondaire" style="margin-top:8px">Proposer un mot de passe</button>
-      <button id="rmOk">Changer le mot de passe</button>
-      <p class="erreur" id="rmErr"></p>
-      <p class="info" id="rmOk2"></p>
-    </div>`;
-  document.body.appendChild(v);
-  document.getElementById("rmFermer").onclick = () => v.remove();
-  document.getElementById("rmProposer").onclick = () => {
-    document.getElementById("rmMdp").value = "tsiky" + Math.floor(1000 + Math.random() * 9000);
-  };
-  document.getElementById("rmOk").onclick = async () => {
-    const err = document.getElementById("rmErr");
-    const zoneOk = document.getElementById("rmOk2");
-    zoneOk.textContent = ""; err.textContent = "";
-    const num = normaliserNumero(document.getElementById("rmNum").value);
-    const mdp = document.getElementById("rmMdp").value;
-    if (!num) { err.textContent = "Numéro invalide. Exemple : 034 00 000 00"; return; }
-    if (mdp.length < 6) { err.textContent = "Mot de passe : 6 caractères minimum."; return; }
-    err.textContent = "Demande au serveur…";
-    const { data, error } = await sb.rpc("reinit_mot_de_passe", { numero_cible: num, nouveau_mdp: mdp });
-    if (error) {
-      err.textContent = (error.code === "PGRST202" || /could not find the function/i.test(error.message || ""))
-        ? "La commande n'est pas encore installée côté base : colle le bloc SQL dans Supabase (SQL Editor → Run), puis réessaie."
-        : erreurFrancaise(error);
-      return;
-    }
-    err.textContent = "";
-    zoneOk.textContent = "✅ Mot de passe changé pour " + num + " ! Dis-le bien à " + (data || "membre") + ".";
-  };
-}
-
-async function publierAnnonce() {
-  const err = document.getElementById("err");
-  const titre = aTitre.value.trim(), message = aMessage.value.trim();
-  if (!titre || !message) { err.textContent = "Titre et message obligatoires."; return; }
-  err.textContent = "Preparation…";
-  let image_url = null;
-  if (aImage.files[0]) {
-    err.textContent = "Compression de l'image…";
-    let imageCompacte = null;
-    try { imageCompacte = await compresserImage(aImage.files[0], 600); }
-    catch (e) { err.textContent = erreurFrancaise(e); return; }
-    const chemin = `${user.id}/annonce_${Date.now()}.jpg`;
-    const { error: errUp } = await uploaderFiable("pubs", chemin, imageCompacte, true, (n, s, pct) => { err.textContent = txtEssai("Envoi de l'image…", n, s, pct); });
-    if (errUp) { err.textContent = "Image : " + erreurFrancaise(errUp) + " — vérifie ta connexion puis réessaie."; return; }
-    image_url = sb.storage.from("pubs").getPublicUrl(chemin).data.publicUrl;
-  }
-  err.textContent = "Enregistrement…";
-  const { error } = await sb.from("annonces").insert({
-    titre, message, image_url, lien: aLien.value.trim() || null, emplacement: aEmpl.value
-  });
-  if (error) { err.textContent = erreurFrancaise(error); return; }
-  cachePubs = null; cachePubsLe = 0;
-  document.getElementById("ok").textContent = "Annonce publiée";
-  err.textContent = "";
-  aTitre.value = ""; aMessage.value = ""; aLien.value = ""; aImage.value = "";
-  chargerListe();
-}
-
-async function chargerListe() {
-  cachePubs = null; cachePubsLe = 0;
-  const { data, error } = await sb.from("annonces").select("*").order("created_at", { ascending: false });
-  if (error) {
-    liste.innerHTML = `<p style="color:var(--erreur);font-size:14px">Impossible de charger les annonces : ${erreurFrancaise(error)}</p>`;
-    return;
-  }
-  liste.innerHTML = data?.length ? "" : `<p style="color:var(--texte2);font-size:14px">Aucune annonce pour l'instant.</p>`;
-  data?.forEach(a => {
-    const div = document.createElement("div");
-    div.className = "annonce";
-    const optionsEspace = ["accueil", "inscription", "nouveau", "toutes"]
-      .map(e => `<option value="${e}" ${a.emplacement === e ? "selected" : ""}>${NOMS_EMPLACEMENTS[e]}</option>`).join("");
-    div.innerHTML = `
-      <h3>${a.titre}</h3>
-      <p>${a.message}</p>
-      <div class="ligne">
-        <span class="badge ${a.actif ? "on" : "off"}">${a.actif ? "ACTIVE" : "MASQUÉE"}</span>
-        <span class="badge" style="background:var(--secondaire);color:var(--texte)">${NOMS_EMPLACEMENTS[a.emplacement] || "Partout"}</span>
-        <button class="mini secondaire" id="tg-${a.id}">${a.actif ? "Masquer" : "Activer"}</button>
-        <button class="mini secondaire" id="del-${a.id}">🗑️</button>
-      </div>
-      <div class="ligne" style="margin-top:8px;align-items:center">
-        <span style="font-size:12px;color:var(--texte2)">Emplacement :</span>
-        <select id="empl-${a.id}" style="font-size:12px;padding:5px 6px;max-width:170px">${optionsEspace}</select>
-      </div>`;
-    liste.appendChild(div);
-    document.getElementById("tg-" + a.id).onclick = async () => {
-      await sb.from("annonces").update({ actif: !a.actif }).eq("id", a.id);
-      chargerListe();
-    };
-    document.getElementById("del-" + a.id).onclick = async () => {
-      if (confirm("Supprimer cette annonce ?")) { await sb.from("annonces").delete().eq("id", a.id); chargerListe(); }
-    };
-    document.getElementById("empl-" + a.id).onchange = async (e) => {
-      await sb.from("annonces").update({ emplacement: e.target.value }).eq("id", a.id);
-      cachePubs = null; cachePubsLe = 0;
-      chargerListe();
-    };
-  });
-}
-
-/* ---------- Diagnostic réseau (v28) ----------
-   Le bouton « Diagnostic » en bas teste chaque étage, un par un, et dit en clair
-   où ça bloque : connexion internet → serveur → stockage → VRAI envoi de 5 Ko.
-   En cas de souci, une capture d'écran de ce test suffit à localiser le problème
-   (à envoyer au développeur via « Contact »). */
-async function lancerDiagnostic() {
-  const ancien = document.getElementById("popDiag");
-  if (ancien) ancien.remove();
-  const v = document.createElement("div");
-  v.className = "voile";
-  v.id = "popDiag";
-  v.innerHTML = `
-    <div class="popup" style="text-align:left">
-      <button class="croix" id="dgFermer">✕</button>
-      <h2 style="margin-bottom:2px">Diagnostic</h2>
-      <p style="font-size:13px;color:var(--texte2);margin-bottom:8px">Test en cours, un instant…</p>
-      <div id="dgListe" style="font-size:14px;line-height:2"></div>
-      <p style="font-size:12px;color:var(--texte2);margin-top:8px">Si une ligne est rouge, envoie sa capture d'écran au développeur via « Contact ».</p>
-    </div>`;
-  document.body.appendChild(v);
-  document.getElementById("dgFermer").onclick = () => v.remove();
-  const liste = document.getElementById("dgListe");
-  const ligne = (ok, texte) => {
-    const p = document.createElement("div");
-    p.style.color = ok ? "var(--ok)" : "var(--erreur)";
-    p.textContent = (ok ? "✓ " : "✗ ") + texte;
-    liste.appendChild(p);
-  };
-  const attente = (texte) => {
-    const p = document.createElement("div");
-    p.style.color = "var(--texte2)";
-    p.textContent = "… " + texte;
-    liste.appendChild(p);
-    return p;
-  };
-  const info = (texte) => {
-    const p = document.createElement("div");
-    p.style.color = "var(--texte2)";
-    p.style.fontSize = "13px";
-    p.textContent = texte;
-    liste.appendChild(p);
-  };
-  ligne(navigator.onLine, navigator.onLine ? "Connexion internet active" : "Pas de connexion internet (mode avion ?)");
-  const a1 = attente("Serveur Supabase…");
-  const t1 = Date.now();
-  try {
-    await fetchFiable(SUPABASE_URL + "/rest/v1/", { headers: { apikey: SUPABASE_KEY } });
-    a1.remove();
-    ligne(true, "Serveur joignable (" + Math.round(Date.now() - t1) + " ms)");
-  } catch (e) {
-    a1.remove();
-    ligne(false, "Serveur injoignable — " + erreurFrancaise(e));
-    return;
-  }
-  const a2 = attente("Stockage des fichiers…");
-  const t2 = Date.now();
-  try {
-    await fetchFiable(SUPABASE_URL + "/storage/v1/object/public/avatars/_test_" + Date.now());
-    a2.remove();
-    ligne(true, "Stockage joignable (" + Math.round(Date.now() - t2) + " ms)");
-  } catch (e) {
-    a2.remove();
-    ligne(false, "Stockage injoignable — " + erreurFrancaise(e));
-    return;
-  }
-  if (!user) {
-    info("Connecte-toi puis relance le Diagnostic pour tester aussi l'envoi réel.");
-    return;
-  }
-  const a3 = attente("Test d'envoi d'un petit fichier…");
-  const cheminTest = user.id + "/test-reseau-" + Date.now() + ".txt";
-  const t3 = Date.now();
-  const { error: errTest } = await uploadAvecDelai("fichiers", cheminTest, new Blob(["test tsiky"], { type: "text/plain" }), false, null);
-  if (errTest) {
-    a3.remove();
-    ligne(false, "ENVOI BLOQUÉ — " + erreurFrancaise(errTest));
-    return;
-  }
-  a3.remove();
-  ligne(true, "Envoi réussi (" + Math.round(Date.now() - t3) + " ms) — tes envois peuvent passer");
-  sb.storage.from("fichiers").remove([cheminTest]); /* nettoyage — sans gravité si raté */
-}
-document.getElementById("lienDiag").onclick = lancerDiagnostic;
-
-/* ---------- Service worker + MISE À JOUR AUTOMATIQUE (v27) ----------
-   AVANT : une nouvelle version ne s'affichait qu'après DEUX rechargements
-   manuels (cache du service worker) — beaucoup testaient sans le savoir
-   l'ancienne version. MAINTENANT : dès qu'une nouvelle version prend le
-   contrôle, l'app se recharge toute seule, une seule fois. */
-let rechargementDejaFait = false;
-let controleAuDepart = false;
-let regSw = null;
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").then((r) => { regSw = r; }).catch(() => {});
-  controleAuDepart = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (!controleAuDepart) { controleAuDepart = true; return; } /* première installation : rien à recharger */
-    if (rechargementDejaFait) return;
-    rechargementDejaFait = true;
-    location.reload();
-  });
-}
-/* v28 : vérification de nouvelle version au retour sur l'app + chaque minute —
-   même laissée ouverte des heures, l'app se met à jour toute seule. GitHub Pages
-   garde les fichiers 10 min en cache : update() contourne ce cache. Et JAMAIS
-   de vérification pendant un envoi en cours (un rechargement le casserait). */
-setInterval(() => {
-  if (regSw && !envoiEnCours) regSw.update().catch(() => {});
-}, 60000);
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && regSw && !envoiEnCours) regSw.update().catch(() => {});
-});
-
-/* ---------- Bannière d'installation ---------- */
-let installationDifferee = null;
-const dejaInstallee = () => window.matchMedia("(display-mode: standalone)").matches
-  || localStorage.getItem("tsiky_installee") === "1";
-
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  installationDifferee = e;
-  afficherBanniereInstall();
-});
-
-window.addEventListener("appinstalled", () => {
-  installationDifferee = null;
-  localStorage.setItem("tsiky_installee", "1");
-  const b = document.getElementById("banniereInstall");
-  if (b) b.remove();
-});
-
-function banniereRefusee() {
-  const j = localStorage.getItem("tsiky_ban_cache");
-  return j && (Date.now() - parseInt(j)) < 7 * 24 * 3600 * 1000;
-}
-
-function afficherBanniereInstall() {
-  if (!installationDifferee || dejaInstallee() || banniereRefusee()) return;
-  if (!app || document.getElementById("banniereInstall")) return;
-  const b = document.createElement("div");
-  b.id = "banniereInstall";
-  b.innerHTML = `<div class="txt">Ajoute Tsiky à ton écran d'accueil</div>`;
-  const btn = document.createElement("button");
-  btn.textContent = "Installer";
-  btn.onclick = async () => {
-    installationDifferee.prompt();
-    await installationDifferee.userChoice;
-    installationDifferee = null;
-    b.remove();
-  };
-  const x = document.createElement("button");
-  x.className = "croixBan";
-  x.textContent = "✕";
-  x.onclick = () => {
-    b.remove();
-    localStorage.setItem("tsiky_ban_cache", String(Date.now()));
-  };
-  b.appendChild(btn);
-  b.appendChild(x);
-  app.prepend(b);
-}
-
-new MutationObserver(() => afficherBanniereInstall())
-  .observe(app, { childList: true });
-</script>
+      chargerScript(fichiersApplication.data)
+        .then(function () {
+          if (typeof chargementContenuGuide === 'undefined') {
+            throw new Error('Version de data.js non compatible.');
+          }
+          return chargementContenuGuide;
+        })
+        .then(function () {
+          return chargerScript(fichiersApplication.configPremium);
+        })
+        .then(function () {
+          return chargerScript(fichiersApplication.cles);
+        })
+        .then(function () {
+          return chargerScript(fichiersApplication.application);
+        })
+        .then(function () {
+          return chargerScript(fichiersApplication.examen);
+        })
+        .then(function () {
+          return chargerScript(fichiersApplication.premium);
+        })
+        .then(function () {
+          return chargerScript(fichiersApplication.accueil);
+        })
+        .then(function () {
+          barre.style.display = '';
+          applicationChargee = true;
+          preparerHorsLigne();
+        })
+        .catch(function (erreur) {
+          ecranChargement.innerHTML = '';
+          var message = document.createElement('div');
+          message.className = 'vide';
+          message.textContent =
+            'Le chargement de Guide a échoué. ' +
+            'Vérifie ta connexion et réessaie. ' +
+            'Détail : ' + erreur.message;
+          var bouton = document.createElement('button');
+          bouton.className = 'btn-principal';
+          bouton.textContent = 'Réessayer';
+          bouton.onclick = function () {
+            location.reload();
+          };
+          ecranChargement.appendChild(message);
+          ecranChargement.appendChild(bouton);
+        });
+    })();
+  </script>
 </body>
 </html>
