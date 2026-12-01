@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Outil privé — Générateur de codes Guide</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; padding: 14px; }
+    .carte { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin: 0 auto 12px; max-width: 520px; }
+    h1 { font-size: 17px; margin: 4px 0 6px; }
+    h2 { font-size: 15px; margin: 0 0 8px; }
+    label { display: block; font-weight: 600; font-size: 13px; margin: 10px 0 4px; }
+    select, input { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #1e293b; }
+    button { width: 100%; padding: 12px; font-size: 15px; font-weight: 700; background: #1e3a5f; color: #fff; border: none; border-radius: 10px; margin-top: 10px; }
+    button.secondaire { background: #166534; }
+    .code { font-size: 26px; font-weight: 800; text-align: center; letter-spacing: 3px; background: #f8fafc; border: 2px dashed #94a3b8; border-radius: 10px; padding: 12px; margin-top: 12px; }
+    .detail { font-size: 13px; color: #475569; margin-top: 8px; line-height: 1.4; }
+    .erreur { color: #b91c1c; font-size: 14px; margin-top: 8px; min-height: 18px; }
+    .note { font-size: 12px; color: #64748b; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div class="carte">
+    <h1>🔐 Générateur de codes — Guide</h1>
+    <div class="note">Outil privé. Ne partage pas cette page.</div>
+    <label for="mdp">Mot de passe</label>
+    <input type="password" id="mdp" autocomplete="off">
+    <button id="btn-mdp">Déverrouiller</button>
+    <p class="erreur" id="erreur-mdp"></p>
+  </div>
+
+  <div class="carte" id="zone-generation" style="display:none">
+    <h2>Nouveau code</h2>
+    <label for="id-eleve">ID de l'élève (copié depuis son SMS)</label>
+    <input type="text" id="id-eleve" placeholder="GID-XXXX-XXXX" autocomplete="off">
+    <label for="classe">Classe</label>
+    <select id="classe"></select>
+    <label for="matiere">Matière</label>
+    <select id="matiere"></select>
+    <button id="btn-annee">Code pour 1 an</button>
+    <label for="mois-fin">Ou : accès jusqu'à la fin de…</label>
+    <input type="month" id="mois-fin" placeholder="2026-09">
+    <button class="secondaire" id="btn-fin">Code de restauration</button>
+    <div class="code" id="resultat" style="display:none"></div>
+    <div class="detail" id="detail"></div>
+    <p class="erreur" id="erreur"></p>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script>
+    // ⚠️ CHANGE ce mot de passe avant de commencer !
+    var MOT_DE_PASSE = 'guide-2025';
+
+    function empreinte6(texte) {
+      var h = 13;
+      for (var i = 0; i < texte.length; i++) {
+        h = (h * 33 + texte.charCodeAt(i)) % 1000000;
+      }
+      h = (h * 7 + 20260) % 1000000;
+      var nombre = String(h).padStart(6, '0');
+      return nombre.slice(0, 3) + '-' + nombre.slice(3);
+    }
+    function codeUnAn(id, classeId, matiereId) {
+      return empreinte6(id + '|' + classeId + '|' + matiereId + '|premium');
+    }
+    function codeFinMois(id, classeId, matiereId, anneeMois) {
+      return empreinte6(
+        id + '|' + classeId + '|' + matiereId + '|premium|fin:' + anneeMois
+      );
+    }
+
+    function lireIdEleve() {
+      return document.getElementById('id-eleve').value
+        .trim().toUpperCase();
+    }
+    function verifierId(brut) {
+      return /^GID-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(brut);
+    }
+    function afficherErreur(texte) {
+      document.getElementById('erreur').textContent = texte;
+      document.getElementById('resultat').style.display = 'none';
+      document.getElementById('detail').textContent = '';
+    }
+    function montrer(code, texte) {
+      document.getElementById('erreur').textContent = '';
+      var zone = document.getElementById('resultat');
+      zone.textContent = code;
+      zone.style.display = 'block';
+      document.getElementById('detail').textContent = texte;
+    }
+
+    document.getElementById('btn-mdp').onclick = function () {
+      var saisie = document.getElementById('mdp').value;
+      if (saisie === MOT_DE_PASSE) {
+        document.getElementById('zone-generation').style.display = 'block';
+        document.getElementById('erreur-mdp').textContent = '';
+      } else {
+        document.getElementById('erreur-mdp').textContent =
+          'Mot de passe incorrect.';
+      }
+    };
+
+    document.getElementById('classe').onchange = peuplerMatieres;
+
+    function peuplerClasses() {
+      var sel = document.getElementById('classe');
+      sel.innerHTML = '';
+      CLASSES.forEach(function (c) {
+        if (!c.dispo) return;
+        var opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.nom || c.id;
+        sel.appendChild(opt);
+      });
+      peuplerMatieres();
+    }
+    function peuplerMatieres() {
+      var classeId = document.getElementById('classe').value;
+      var sel = document.getElementById('matiere');
+      sel.innerHTML = '';
+      var liste = MATIERES[classeId] || [];
+      liste.forEach(function (m) {
+        if (!m.dispo) return;
+        var opt = document.createElement('option');
+        opt.value = m.id;
+        opt.textContent = m.nom || m.id;
+        sel.appendChild(opt);
+      });
+    }
+    // Attendre data.js même si les matières se chargent en deux temps.
+    if (
+      typeof chargementContenuGuide !== 'undefined' &&
+      chargementContenuGuide &&
+      typeof chargementContenuGuide.then === 'function'
+    ) {
+      chargementContenuGuide.then(peuplerClasses);
+    } else {
+      peuplerClasses();
+    }
+
+    document.getElementById('btn-annee').onclick = function () {
+      var id = lireIdEleve();
+      if (!verifierId(id)) {
+        afficherErreur("L'ID doit ressembler à GID-XXXX-XXXX.");
+        return;
+      }
+      var classeId = document.getElementById('classe').value;
+      var matiereId = document.getElementById('matiere').value;
+      montrer(
+        codeUnAn(id, classeId, matiereId),
+        "Accès d'un an à partir de l'activation. " +
+        'Envoie ce code par SMS à l\'élève.'
+      );
+    };
+
+    document.getElementById('btn-fin').onclick = function () {
+      var id = lireIdEleve();
+      if (!verifierId(id)) {
+        afficherErreur("L'ID doit ressembler à GID-XXXX-XXXX.");
+        return;
+      }
+      var valeurMois = document.getElementById('mois-fin').value;
+      if (!/^\d{4}-\d{2}$/.test(valeurMois || '')) {
+        afficherErreur('Choisis d\'abord le mois de fin.');
+        return;
+      }
+      var classeId = document.getElementById('classe').value;
+      var matiereId = document.getElementById('matiere').value;
+      var code = codeFinMois(id, classeId, matiereId, valeurMois);
+      if (code === codeUnAn(id, classeId, matiereId)) {
+        afficherErreur(
+          'Ce mois donne le même code que le code 1 an. ' +
+          'Choisis un autre mois.'
+        );
+        return;
+      }
+      var parties = valeurMois.split('-');
+      var annee = parseInt(parties[0], 10);
+      var mois = parseInt(parties[1], 10);
+      var dernierJour = new Date(annee, mois, 0).getDate();
+      montrer(
+        code,
+        "Restauration : l'accès ira jusqu'au " +
+        dernierJour + '/' + mois + '/' + annee +
+        ' (fin de mois). Envoie ce code par SMS à l\'élève.'
+      );
+    };
+  </script>
+</body>
+</html>
