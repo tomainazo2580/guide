@@ -6,31 +6,12 @@
   <meta name="theme-color" content="#1e3a5f">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
+
   <title>Guide — Révisions scolaires</title>
 
   <link rel="manifest" href="manifest.json?v=3.49">
   <link rel="icon" href="icons/icon.png">
   <link rel="apple-touch-icon" href="icons/icon.png">
-
-  <script>
-    // Nettoyage des anciens service workers et caches.
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(function(liste) {
-        for (var i = 0; i < liste.length; i++) {
-          liste[i].unregister();
-        }
-      });
-    }
-
-    if ('caches' in window) {
-      caches.keys().then(function(cles) {
-        for (var i = 0; i < cles.length; i++) {
-          caches.delete(cles[i]);
-        }
-      });
-    }
-  </script>
-
   <link rel="stylesheet" href="css/style.css?v=3.49">
 
   <style>
@@ -72,7 +53,7 @@
       display: flex;
       background: var(--carte, #ffffff);
       border-top: 1px solid var(--bordure, #e2e8f0);
-      box-shadow: 0 -2px 8px rgba(0,0,0,0.06);
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
     }
 
     .barre-bas button {
@@ -98,14 +79,62 @@
       background: rgba(30, 136, 229, 0.1);
       border-radius: 10px 10px 0 0;
     }
+
+    .hors-ligne {
+      flex-shrink: 0;
+      padding: 7px 10px;
+      text-align: center;
+      background: var(--carte, #ffffff);
+      border-bottom: 1px solid var(--bordure, #e2e8f0);
+    }
+
+    .hors-ligne button {
+      padding: 7px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: #1e88e5;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hors-ligne button:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .hors-ligne-message {
+      margin: 5px 0 0;
+      color: var(--texte-doux, #64748b);
+      font-size: 12px;
+      line-height: 1.3;
+    }
   </style>
 </head>
 
 <body>
   <header class="haut">
     <div class="haut-titre">📘 Guide</div>
-    <div class="haut-sous-titre">Réussis ton année scolaire 🇲🇬</div>
+    <div class="haut-sous-titre">
+      Réussis ton année scolaire 🇲🇬
+    </div>
   </header>
+
+  <div class="hors-ligne">
+    <button id="btn-hors-ligne" type="button" disabled>
+      Préparer Guide hors ligne
+    </button>
+
+    <p
+      id="message-hors-ligne"
+      class="hors-ligne-message"
+      role="status"
+      aria-live="polite"
+    >
+      Chargement de Guide…
+    </p>
+  </div>
 
   <main id="ecran" class="ecran"></main>
 
@@ -135,6 +164,28 @@
     (function () {
       var ecranChargement = document.getElementById('ecran');
       var barre = document.querySelector('.barre-bas');
+      var boutonHorsLigne = document.getElementById('btn-hors-ligne');
+      var messageHorsLigne = document.getElementById('message-hors-ligne');
+
+      var applicationChargee = false;
+      var serviceWorkerPret = false;
+      var preparationEnCours = false;
+
+      // Ces adresses servent à la fois au chargement de l'application
+      // et à la préparation hors ligne.
+      var fichiersApplication = {
+        page: 'index.html',
+        manifest: 'manifest.json?v=3.49',
+        icone: 'icons/icon.png',
+        style: 'css/style.css?v=3.49',
+        data: 'js/data.js?v=3.18',
+        configPremium: 'js/paywall-config.js?v=3.08',
+        cles: 'js/cles.js?v=2.01',
+        application: 'js/app.js?v=3.49',
+        examen: 'js/examen.js?v=3.52',
+        premium: 'js/paywall.js?v=3.02',
+        accueil: 'js/accueil.js?v=4'
+      };
 
       barre.style.display = 'none';
 
@@ -142,9 +193,18 @@
         '<div class="vide">📚 Chargement des matières…<br>' +
         'Merci de patienter.</div>';
 
+      function actualiserBouton() {
+        boutonHorsLigne.disabled = !(
+          applicationChargee &&
+          serviceWorkerPret &&
+          !preparationEnCours
+        );
+      }
+
       function chargerScript(url) {
         return new Promise(function (resolve, reject) {
           var script = document.createElement('script');
+
           script.src = url;
 
           script.onload = function () {
@@ -159,7 +219,167 @@
         });
       }
 
-      chargerScript('js/data.js?v=3.18')
+      function construireListeHorsLigne() {
+        var fichiers = [
+          fichiersApplication.page,
+          fichiersApplication.manifest,
+          fichiersApplication.icone,
+          fichiersApplication.style,
+          fichiersApplication.data,
+          fichiersApplication.configPremium,
+          fichiersApplication.cles,
+          fichiersApplication.application,
+          fichiersApplication.examen,
+          fichiersApplication.premium,
+          fichiersApplication.accueil
+        ];
+
+        for (var c = 0; c < CLASSES.length; c++) {
+          var classe = CLASSES[c];
+
+          if (!classe.dispo) {
+            continue;
+          }
+
+          var matieres = MATIERES[classe.id] || [];
+
+          for (var m = 0; m < matieres.length; m++) {
+            var matiere = matieres[m];
+
+            if (!matiere.dispo) {
+              continue;
+            }
+
+            for (var f = 0; f < matiere.fichiers.length; f++) {
+              fichiers.push(
+                matiere.fichiers[f] +
+                '?v=' +
+                encodeURIComponent(VERSION)
+              );
+            }
+          }
+        }
+
+        return fichiers;
+      }
+
+      function preparerHorsLigne() {
+        if (!navigator.onLine) {
+          messageHorsLigne.textContent =
+            'Connecte-toi à Internet pour préparer Guide hors ligne.';
+          return;
+        }
+
+        if (!navigator.serviceWorker.controller) {
+          messageHorsLigne.textContent =
+            'Le système hors ligne se met en place. ' +
+            'Recharge la page, puis réessaie.';
+          return;
+        }
+
+        var fichiers;
+
+        try {
+          fichiers = construireListeHorsLigne();
+        } catch (erreur) {
+          messageHorsLigne.textContent =
+            'Impossible de préparer la liste des fichiers : ' +
+            erreur.message;
+          return;
+        }
+
+        preparationEnCours = true;
+        actualiserBouton();
+
+        messageHorsLigne.textContent =
+          'Préparation en cours. Garde cette page ouverte…';
+
+        var canal = new MessageChannel();
+
+        canal.port1.onmessage = function (evenement) {
+          var donnees = evenement.data || {};
+
+          if (donnees.type === 'debut') {
+            messageHorsLigne.textContent =
+              'Téléchargement de ' + donnees.total +
+              ' fichiers. Garde cette page ouverte…';
+          }
+
+          if (donnees.type === 'progression') {
+            messageHorsLigne.textContent =
+              'Préparation : ' + donnees.termines +
+              ' / ' + donnees.total + ' fichiers.';
+          }
+
+          if (donnees.type === 'termine') {
+            preparationEnCours = false;
+            actualiserBouton();
+
+            messageHorsLigne.textContent =
+              'Préparation terminée : ' + donnees.total +
+              ' fichiers enregistrés. Tu peux tester sans Internet.';
+
+            canal.port1.close();
+          }
+
+          if (donnees.type === 'erreur') {
+            preparationEnCours = false;
+            actualiserBouton();
+
+            messageHorsLigne.textContent =
+              'Préparation échouée : ' + donnees.message +
+              ' Vérifie ta connexion ou ton espace disponible, puis réessaie.';
+
+            canal.port1.close();
+          }
+        };
+
+        try {
+          navigator.serviceWorker.controller.postMessage(
+            {
+              type: 'PREPARER_HORS_LIGNE',
+              fichiers: fichiers
+            },
+            [canal.port2]
+          );
+        } catch (erreur) {
+          preparationEnCours = false;
+          actualiserBouton();
+          canal.port1.close();
+
+          messageHorsLigne.textContent =
+            'Impossible de lancer la préparation : ' + erreur.message;
+        }
+      }
+
+      boutonHorsLigne.addEventListener('click', preparerHorsLigne);
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker
+          .register('service-worker.js')
+          .then(function () {
+            return navigator.serviceWorker.ready;
+          })
+          .then(function () {
+            serviceWorkerPret = true;
+            actualiserBouton();
+
+            if (applicationChargee) {
+              messageHorsLigne.textContent =
+                'Connecte-toi pour préparer toutes les classes hors ligne.';
+            }
+          })
+          .catch(function (erreur) {
+            messageHorsLigne.textContent =
+              'Le système hors ligne ne peut pas démarrer : ' +
+              erreur.message;
+          });
+      } else {
+        messageHorsLigne.textContent =
+          'Ce navigateur ne prend pas en charge le système hors ligne.';
+      }
+
+      chargerScript(fichiersApplication.data)
         .then(function () {
           if (typeof chargementContenuGuide === 'undefined') {
             throw new Error('Version de data.js non compatible.');
@@ -168,27 +388,37 @@
           return chargementContenuGuide;
         })
         .then(function () {
-          return chargerScript('js/paywall-config.js?v=3.08');
+          return chargerScript(fichiersApplication.configPremium);
         })
         .then(function () {
-          return chargerScript('js/cles.js?v=2.01');
+          return chargerScript(fichiersApplication.cles);
         })
         .then(function () {
-          return chargerScript('js/app.js?v=3.49');
+          return chargerScript(fichiersApplication.application);
         })
         .then(function () {
-          return chargerScript('js/examen.js?v=3.52');
+          return chargerScript(fichiersApplication.examen);
         })
         .then(function () {
-          return chargerScript('js/paywall.js?v=3.02');
+          return chargerScript(fichiersApplication.premium);
         })
         .then(function () {
-          return chargerScript('js/accueil.js?v=4');
+          return chargerScript(fichiersApplication.accueil);
         })
         .then(function () {
-          // La classe "cachee" de l'application continue de gérer
-          // la visibilité de la barre sur l'accueil.
+          // L'application continue de gérer la visibilité de la barre.
           barre.style.display = '';
+
+          applicationChargee = true;
+          actualiserBouton();
+
+          if (serviceWorkerPret) {
+            messageHorsLigne.textContent =
+              'Connecte-toi pour préparer toutes les classes hors ligne.';
+          } else if ('serviceWorker' in navigator) {
+            messageHorsLigne.textContent =
+              'Initialisation du système hors ligne…';
+          }
         })
         .catch(function (erreur) {
           ecranChargement.innerHTML = '';
@@ -203,12 +433,18 @@
           var bouton = document.createElement('button');
           bouton.className = 'btn-principal';
           bouton.textContent = 'Réessayer';
+
           bouton.onclick = function () {
             location.reload();
           };
 
           ecranChargement.appendChild(message);
           ecranChargement.appendChild(bouton);
+
+          if ('serviceWorker' in navigator) {
+            messageHorsLigne.textContent =
+              'La préparation nécessite d’abord un chargement complet de Guide.';
+          }
         });
     })();
   </script>
