@@ -17,6 +17,7 @@
     .detail { font-size: 13px; color: #475569; margin-top: 8px; line-height: 1.4; }
     .erreur { color: #b91c1c; font-size: 14px; margin-top: 8px; min-height: 18px; }
     .note { font-size: 12px; color: #64748b; line-height: 1.4; }
+    #btn-copier { background: #2b4f7c; padding: 9px; font-size: 13px; }
   </style>
 </head>
 <body>
@@ -31,6 +32,8 @@
 
   <div class="carte" id="zone-generation" style="display:none">
     <h2>Nouveau code</h2>
+    <div class="note">S'ouvre instantanément : plus besoin d'attendre le
+      chargement des cours (réparation du 01/12/2026).</div>
     <label for="id-eleve">ID de l'élève (copié depuis son SMS)</label>
     <input type="text" id="id-eleve" placeholder="GID-XXXX-XXXX" autocomplete="off">
     <label for="classe">Classe</label>
@@ -42,15 +45,104 @@
     <input type="month" id="mois-fin" placeholder="2026-09">
     <button class="secondaire" id="btn-fin">Code de restauration</button>
     <div class="code" id="resultat" style="display:none"></div>
+    <button id="btn-copier" style="display:none">📋 Copier le code</button>
     <div class="detail" id="detail"></div>
     <p class="erreur" id="erreur"></p>
   </div>
 
-  <script src="js/data.js"></script>
   <script>
     // ⚠️ CHANGE ce mot de passe avant de commencer !
     var MOT_DE_PASSE = 'guide-2025';
 
+    // ATTENTION : cette liste doit rester IDENTIQUE aux classes et matières
+    // de js/data.js (les mêmes id « 6e », « maths », « sp »…). Si tu ajoutes
+    // ou changes une matière dans data.js, change-la aussi ici.
+    // (Le générateur ne charge PLUS data.js : c'est ce qui le rend instantané
+    // et léger — aucune des 11 Mo de cours n'est téléchargée ici.)
+    var CLASSES = [
+      { id: '6e', nom: 'Sixieme', dispo: true },
+      { id: '5e', nom: 'Cinquieme', dispo: true },
+      { id: '4e', nom: 'Quatrieme', dispo: true },
+      { id: '3e', nom: 'Troisieme', dispo: true },
+      { id: '2nde', nom: 'Seconde', dispo: true },
+      { id: '1ere', nom: 'Premiere', dispo: true },
+      { id: 'tle', nom: 'Terminale', dispo: true }
+    ];
+    var MATIERES = {
+      '6e': [
+        { id: 'maths', nom: 'Mathematiques', dispo: true },
+        { id: 'sp', nom: 'Sciences Physiques', dispo: true },
+        { id: 'svt', nom: 'Sciences de la Vie et de la Terre', dispo: true },
+        { id: 'mal', nom: 'Malagasy', dispo: false },
+        { id: 'fr', nom: 'Francais', dispo: true },
+        { id: 'eng', nom: 'Anglais', dispo: true },
+        { id: 'hg', nom: 'Histoire', dispo: false },
+        { id: 'geo', nom: 'Geographie', dispo: false }
+      ],
+      '5e': [
+        { id: 'maths', nom: 'Mathematiques', dispo: true },
+        { id: 'sp', nom: 'Sciences Physiques', dispo: true },
+        { id: 'svt', nom: 'Sciences de la Vie et de la Terre', dispo: true },
+        { id: 'mal', nom: 'Malagasy', dispo: false },
+        { id: 'fr', nom: 'Francais', dispo: true },
+        { id: 'eng', nom: 'Anglais', dispo: true },
+        { id: 'hg', nom: 'Histoire', dispo: false },
+        { id: 'geo', nom: 'Geographie', dispo: false }
+      ],
+      '4e': [
+        { id: 'maths', nom: 'Mathematiques', dispo: true },
+        { id: 'sp', nom: 'Sciences Physiques', dispo: true },
+        { id: 'svt', nom: 'Sciences de la Vie et de la Terre', dispo: true },
+        { id: 'mal', nom: 'Malagasy', dispo: false },
+        { id: 'fr', nom: 'Francais', dispo: true },
+        { id: 'eng', nom: 'Anglais', dispo: true },
+        { id: 'hg', nom: 'Histoire', dispo: false },
+        { id: 'geo', nom: 'Geographie', dispo: false }
+      ],
+      '3e': [
+        { id: 'maths', nom: 'Mathematiques', dispo: true },
+        { id: 'sp', nom: 'Sciences Physiques', dispo: true },
+        { id: 'svt', nom: 'Sciences de la Vie et de la Terre', dispo: true },
+        { id: 'mal', nom: 'Malagasy', dispo: false },
+        { id: 'fr', nom: 'Francais', dispo: true },
+        { id: 'eng', nom: 'Anglais', dispo: true },
+        { id: 'hg', nom: 'Histoire', dispo: false },
+        { id: 'geo', nom: 'Geographie', dispo: false }
+      ],
+      '2nde': [
+        { id: 'maths', nom: 'Mathematiques', dispo: true },
+        { id: 'sp', nom: 'Sciences Physiques', dispo: true },
+        { id: 'svt', nom: 'Sciences de la Vie et de la Terre', dispo: true },
+        { id: 'mal', nom: 'Malagasy', dispo: false },
+        { id: 'fr', nom: 'Francais', dispo: true },
+        { id: 'eng', nom: 'Anglais', dispo: true },
+        { id: 'hg', nom: 'Histoire', dispo: false },
+        { id: 'geo', nom: 'Geographie', dispo: false }
+      ],
+      '1ere': [
+        { id: 'maths', nom: 'Mathematiques', dispo: true },
+        { id: 'sp', nom: 'Sciences Physiques', dispo: true },
+        { id: 'svt', nom: 'Sciences de la Vie et de la Terre', dispo: true },
+        { id: 'mal', nom: 'Malagasy', dispo: false },
+        { id: 'fr', nom: 'Francais', dispo: true },
+        { id: 'eng', nom: 'Anglais', dispo: true },
+        { id: 'hg', nom: 'Histoire', dispo: false },
+        { id: 'geo', nom: 'Geographie', dispo: false }
+      ],
+      'tle': [
+        { id: 'maths', nom: 'Mathematiques', dispo: true },
+        { id: 'sp', nom: 'Sciences Physiques', dispo: true },
+        { id: 'svt', nom: 'Sciences de la Vie et de la Terre', dispo: true },
+        { id: 'mal', nom: 'Malagasy', dispo: false },
+        { id: 'fr', nom: 'Francais', dispo: true },
+        { id: 'eng', nom: 'Anglais', dispo: true },
+        { id: 'hg', nom: 'Histoire', dispo: false },
+        { id: 'geo', nom: 'Geographie', dispo: false }
+      ]
+    };
+
+    // La formule, IDENTIQUE à celle de js/cles.js — ne jamais la changer
+    // d'un seul caractère, sinon tous les codes cessent de marcher.
     function empreinte6(texte) {
       var h = 13;
       for (var i = 0; i < texte.length; i++) {
@@ -79,6 +171,7 @@
     function afficherErreur(texte) {
       document.getElementById('erreur').textContent = texte;
       document.getElementById('resultat').style.display = 'none';
+      document.getElementById('btn-copier').style.display = 'none';
       document.getElementById('detail').textContent = '';
     }
     function montrer(code, texte) {
@@ -86,6 +179,8 @@
       var zone = document.getElementById('resultat');
       zone.textContent = code;
       zone.style.display = 'block';
+      document.getElementById('btn-copier').style.display = 'block';
+      document.getElementById('btn-copier').textContent = '📋 Copier le code';
       document.getElementById('detail').textContent = texte;
     }
 
@@ -102,6 +197,9 @@
 
     document.getElementById('classe').onchange = peuplerMatieres;
 
+    // Menus remplis IMMÉDIATEMENT — c'est la réparation : l'ancienne
+    // version attendait la fin du téléchargement de tous les cours.
+    peuplerClasses();
     function peuplerClasses() {
       var sel = document.getElementById('classe');
       sel.innerHTML = '';
@@ -126,16 +224,6 @@
         opt.textContent = m.nom || m.id;
         sel.appendChild(opt);
       });
-    }
-    // Attendre data.js même si les matières se chargent en deux temps.
-    if (
-      typeof chargementContenuGuide !== 'undefined' &&
-      chargementContenuGuide &&
-      typeof chargementContenuGuide.then === 'function'
-    ) {
-      chargementContenuGuide.then(peuplerClasses);
-    } else {
-      peuplerClasses();
     }
 
     document.getElementById('btn-annee').onclick = function () {
@@ -164,6 +252,17 @@
         afficherErreur('Choisis d\'abord le mois de fin.');
         return;
       }
+      // Un mois déjà terminé donnerait un accès déjà expiré : on refuse.
+      var aujourdhui = new Date();
+      var moisCourant = aujourdhui.getFullYear() + '-' +
+        ('0' + (aujourdhui.getMonth() + 1)).slice(-2);
+      if (valeurMois < moisCourant) {
+        afficherErreur(
+          'Ce mois est déjà terminé (accès déjà expiré). ' +
+          'Choisis le mois courant ou un mois futur.'
+        );
+        return;
+      }
       var classeId = document.getElementById('classe').value;
       var matiereId = document.getElementById('matiere').value;
       var code = codeFinMois(id, classeId, matiereId, valeurMois);
@@ -184,6 +283,31 @@
         dernierJour + '/' + mois + '/' + annee +
         ' (fin de mois). Envoie ce code par SMS à l\'élève.'
       );
+    };
+
+    // Copier le code en un geste, prêt à coller dans le SMS.
+    document.getElementById('btn-copier').onclick = function () {
+      var code = document.getElementById('resultat').textContent;
+      var bouton = this;
+      function fait(ok) {
+        bouton.textContent = ok ? '✓ Copié !' : 'Copie impossible, copie à la main';
+        setTimeout(function () {
+          bouton.textContent = '📋 Copier le code';
+        }, 1800);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(function () { fait(true); },
+          function () { fait(false); });
+      } else {
+        var champ = document.createElement('textarea');
+        champ.value = code;
+        document.body.appendChild(champ);
+        champ.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(champ);
+        fait(ok);
+      }
     };
   </script>
 </body>
