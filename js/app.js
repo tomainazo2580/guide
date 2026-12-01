@@ -1,9 +1,13 @@
 // ===== GUIDE - Moteur de l'application =====
+// v3.11 - bouton Installer réparé : il ouvre la vraie fenêtre d'installation
+//         de Chrome tout de suite, et la bannière disparaît (et ne revient
+//         plus) dès que Guide est installé sur le téléphone ;
+//         aide Tsiky des Réglages ouvre Tsiky dans le même onglet
 // v3.10 - reglages : mes acces premium, ID copiable, aide Tsiky,
 //         note « accès sur cet appareil » (venue du paywall), version affichée
 // v3.9 - accueil epure, matieres 2 lignes, vrai QR, accents dores
 
-var APP_VERSION = 'v3.10';
+var APP_VERSION = 'v3.11';
 
 var ecran = document.getElementById('ecran');
 
@@ -30,12 +34,22 @@ function majBarreBas(cacher) {
 }
 
 // ---------- Installation (banniere) ----------
-var installPrompt = null;
+// Chrome ne déclenche l'événement d'installation qu'une fois par page, et
+// il peut arriver TÔT — pendant le téléchargement des cours, avant que
+// app.js soit prêt. index.html le capture donc dès la première ligne et
+// le range dans window.__guideInstallPrompt. C'est ça qui permet au
+// bouton « Installer » d'ouvrir la vraie fenêtre d'installation tout de
+// suite, au lieu d'afficher des instructions manuelles.
+var installPrompt = window.__guideInstallPrompt || null;
 window.addEventListener('beforeinstallprompt', function(e) {
   e.preventDefault();
   installPrompt = e;
 });
+
 window.addEventListener('appinstalled', function() {
+  // Guide vient d'être installé : on s'en souvient pour ne plus jamais
+  // réafficher la bannière sur ce téléphone.
+  localStorage.setItem('guide-installe-oui', '1');
   var b = document.getElementById('banniere-install');
   if (b) b.remove();
 });
@@ -45,6 +59,29 @@ function estInstalle() {
     || window.navigator.standalone === true;
 }
 
+// L'app est-elle déjà installée, même quand on regarde Guide depuis un
+// onglet normal du navigateur ? (Android Chrome 84+ ; ailleurs on répond
+// « non » et tout marche comme avant.)
+function dejaInstallee() {
+  if (localStorage.getItem('guide-installe-oui') === '1') {
+    return Promise.resolve(true);
+  }
+  if (!navigator.getInstalledRelatedApps) {
+    return Promise.resolve(false);
+  }
+  return navigator.getInstalledRelatedApps().then(function(apps) {
+    for (var i = 0; i < apps.length; i++) {
+      if (apps[i] && apps[i].platform === 'webapp') {
+        localStorage.setItem('guide-installe-oui', '1');
+        return true;
+      }
+    }
+    return false;
+  }).catch(function() {
+    return false;
+  });
+}
+
 function banniereInstallVisible() {
   if (estInstalle()) return false;
   var ts = localStorage.getItem('guide-install-cache');
@@ -52,13 +89,41 @@ function banniereInstallVisible() {
   return true;
 }
 
+// Fait disparaître la bannière si Guide est déjà installé (vérification
+// silencieuse faite après le dessin de l'accueil).
+function retirerBanniereSiInstallee() {
+  var b = document.getElementById('banniere-install');
+  if (!b) return;
+  dejaInstallee().then(function(installee) {
+    if (!installee) return;
+    var b2 = document.getElementById('banniere-install');
+    if (b2) b2.remove();
+  });
+}
+
 function installerApp() {
-  if (installPrompt) {
-    installPrompt.prompt();
-    installPrompt = null;
-  } else {
+  dejaInstallee().then(function(installee) {
+    if (installee) {
+      // Guide est déjà sur le téléphone : la bannière n'a plus de raison
+      // d'exister, on la retire définitivement.
+      localStorage.setItem('guide-installe-oui', '1');
+      var b = document.getElementById('banniere-install');
+      if (b) b.remove();
+      alert('Guide est déjà installé sur ton téléphone !\n\nOuvre-le avec son icône sur ton écran d\'accueil.');
+      return;
+    }
+
+    if (installPrompt) {
+      // La vraie fenêtre d'installation de Chrome, tout de suite.
+      var evenement = installPrompt;
+      installPrompt = null;
+      evenement.prompt();
+      return;
+    }
+
+    // Chrome n'a rien proposé : instructions manuelles (rare).
     alert("Pour installer Guide :\n\n1. Ouvre le menu ⋮ de Chrome (en haut à droite)\n2. Touche « Ajouter à l'écran d'accueil »\n3. Valide\n\nL'icône Guide apparaîtra sur ton écran d'accueil !");
-  }
+  });
 }
 
 function cacherInstall() {
@@ -137,6 +202,7 @@ function afficherAccueil() {
   html += '</div>';
   afficher(html);
   remplirMatieresAccueil();
+  retirerBanniereSiInstallee();
 }
 
 function choisirClasse(id) {
@@ -666,8 +732,7 @@ function afficherReglages() {
   html += '<div class="reg-carte">';
   html += '<div class="reg-btns">';
   html += '<a class="reg-btn" ';
-  html += 'href="https://tomainazo2580.github.io/tsiky/" ';
-  html += 'target="_blank" rel="noopener">💬 Écrire sur Tsiky</a>';
+  html += 'href="https://tomainazo2580.github.io/tsiky/">💬 Écrire sur Tsiky</a>';
   html += '<a class="reg-btn reg-btn-secondaire" ';
   html += 'href="sms:0343994907">📩 SMS au 034 39 949 07</a>';
   html += '</div>';
@@ -775,82 +840,10 @@ function majOnglets(onglet) {
 // ---------- Demarrage ----------
 appliquerTheme();
 afficherAccueil();
-// === FIN app.js ===
 // ===== GUIDE - Paiement et déblocage =====
-
-function afficherPaiement(classeId, matiereId) {
-  if (verrouExamen()) {
-    afficherVerrouillage();
-    return;
-  }
-
-  majBarreBas(false);
-
-  var id = obtenirIdAppareil();
-  var prix = PRIX_MATIERE[classeId];
-  var classe = nomClasse(classeId);
-  var matiere = nomMatiere(classeId, matiereId);
-
-  var texteSms =
-    'Bonjour, je souhaite débloquer Guide.\n' +
-    'Identifiant : ' + id + '\n' +
-    'Classe : ' + classe + '\n' +
-    'Matière : ' + matiere + '\n' +
-    'Référence du paiement : ';
-
-  var html = '';
-
-  html += '<button class="retour" onclick="afficherChapitres(\'' +
-    classeId + '\',\'' + matiereId + '\')">← Retour</button>';
-
-  html += '<h2 class="titre-page">🔒 Débloquer la matière</h2>';
-
-  html += '<div class="bloc bloc-definition">';
-  html += '<div class="bloc-titre">' + matiere + ' — ' + classe + '</div>';
-  html += '<div class="bloc-texte">';
-  html += 'Prix : <strong>' + prix + ' Ar</strong><br><br>';
-  html += 'Ce paiement débloque les chapitres payants et les examens ';
-  html += 'de cette matière, pour cette classe, pendant un an à partir de l’activation.';
-  html += '<p>⚠️ L’accès est enregistré sur cet appareil. Si tu effaces les données du navigateur ou de l’application, tu peux perdre ton accès. Contacte-nous si cela arrive.</p>';
-  html += '</div></div>';
-
-  html += '<div class="bloc bloc-methode">';
-  html += '<div class="bloc-titre">1. Effectue le paiement</div>';
-  html += '<div class="bloc-texte">';
-  html += 'Nom : <strong>Tiana Stephan</strong><br>';
-  html += '034 39 949 07<br>';
-  html += '033 16 443 49<br>';
-  html += '032 24 159 98';
-  html += '</div></div>';
-
-  html += '<div class="bloc bloc-methode">';
-  html += '<div class="bloc-titre">2. Envoie ta demande</div>';
-  html += '<div class="bloc-texte">';
-  html += 'Ton identifiant : <strong>' + id + '</strong><br><br>';
-  html += 'Envoie cet identifiant, ta classe, ta matière et la référence ';
-  html += 'du paiement par SMS ou sur Tsiky. ';
-  html += 'Sur Tsiky, recherche le <strong>034 39 949 07</strong>.<br><br>';
-  html += '<a href="sms:0343994907?body=' + encodeURIComponent(texteSms) +
-    '">📩 Envoyer un SMS</a><br><br>';
-  html += '<a href="https://tomainazo2580.github.io/tsiky/" ';
-  html += 'target="_blank" rel="noopener">💬 Ouvrir Tsiky</a>';
-  html += '</div></div>';
-
-  html += '<div class="bloc bloc-definition">';
-  html += '<div class="bloc-titre">3. Saisis ton code</div>';
-  html += '<div class="bloc-texte">';
-  html += 'Après vérification de ton paiement, tu recevras un code ';
-  html += 'à six chiffres.<br><br>';
-  html += '<input id="code-deblocage" type="text" inputmode="numeric" ';
-  html += 'autocomplete="off" placeholder="Ex. 123-456" ';
-  html += 'style="padding:12px; font-size:18px; width:100%; box-sizing:border-box">';
-  html += '<p id="message-deblocage"></p>';
-  html += '<button class="btn-principal" onclick="validerCodePaiement(\'' +
-    classeId + '\',\'' + matiereId + '\')">Débloquer</button>';
-  html += '</div></div>';
-
-  afficher(html);
-}
+// La page de paiement elle-même (afficherPaiement) vit maintenant dans
+// js/paywall.js, chargée après app.js : c'est elle qui gagne. Ici restent
+// le bouton « Débloquer » et le contrôle des chapitres payants.
 
 function validerCodePaiement(classeId, matiereId) {
   var champ = document.getElementById('code-deblocage');

@@ -1,4 +1,10 @@
 // ===== GUIDE — Paywall et filtre des examens =====
+// v3.04 (02/12/2026) : « 💬 Ouvrir Tsiky » ouvre Tsiky dans le MÊME onglet
+// (plus jamais un second onglet qui traîne) et la flèche ← du téléphone
+// ramène sur cette page de paiement, champ code prêt — même si Chrome
+// recharge Guide au retour. Une ligne explique à l'élève que s'il a déjà
+// l'app Tsiky, son icône suffit. Prix, numéros, SMS pré-rempli et
+// activation : inchangés.
 // v3.03 (01/12/2026) : le paywall passe de 3 cartes à 2 — paie + demande
 // réunies en une seule carte, Tsiky en PREMIER bouton (la discussion reste
 // enregistrée : l'élève retrouvera toujours son code, un SMS peut s'effacer),
@@ -16,6 +22,26 @@
   var ancienneIntroExamen = exaIntro;
   var ancienneConfirmationExamen = exaConfirmation;
   var ancienLancementExamen = exaLancer;
+
+  // ---------- Retour depuis Tsiky ----------
+  // Le bouton Tsiky ouvre Tsiky dans le même onglet. Pour que la flèche ←
+  // du téléphone ramène sur cette page de paiement, on la mémorise dans
+  // l'historique du navigateur, et on la réaffiche quand l'élève revient
+  // (popstate) ou quand Chrome recharge Guide au retour (état vérifié au
+  // démarrage, en fin de fichier).
+  var renduViaHistorique = false;
+
+  window.addEventListener('popstate', function (evenement) {
+    if (evenement.state && evenement.state.pageGuide === 'paiement') {
+      renduViaHistorique = true;
+      afficherPaiement(evenement.state.classeId, evenement.state.matiereId);
+      renduViaHistorique = false;
+    } else if (!evenement.state) {
+      // Retour au-delà de la page de paiement : on retrouve l'accueil,
+      // jamais une page figée sans réaction.
+      afficherAccueil();
+    }
+  });
 
   // En mode Examen, ne proposer que la classe choisie à l'accueil.
   exaMatieresDispos = function () {
@@ -39,6 +65,20 @@
     }
 
     majBarreBas(false);
+
+    // Mémorisée dans l'historique : la flèche ← du téléphone reviendra sur
+    // cette page de paiement.
+    if (!renduViaHistorique) {
+      try {
+        history.pushState(
+          { pageGuide: 'paiement', classeId: classeId, matiereId: matiereId },
+          '',
+          location.href
+        );
+      } catch (erreur) {
+        // L'historique peut refuser : le bouton reste utilisable.
+      }
+    }
 
     var id = obtenirIdAppareil();
     var classe = nomClasse(classeId);
@@ -303,8 +343,7 @@
     html += '<div class="paiement-liens">';
 
     html += '<a class="paiement-lien" ';
-    html += 'href="https://tomainazo2580.github.io/tsiky/" ';
-    html += 'target="_blank" rel="noopener">💬 Ouvrir Tsiky</a>';
+    html += 'href="https://tomainazo2580.github.io/tsiky/">💬 Ouvrir Tsiky</a>';
 
     html += '<a class="paiement-lien paiement-lien-secondaire" ';
     html += 'href="sms:0343994907?body=' +
@@ -317,6 +356,10 @@
     html += 'dans cette même discussion : elle reste enregistrée, ';
     html += 'tu pourras toujours y retrouver ton code. ';
     html += 'Un SMS au même numéro marche aussi, mais il peut s’effacer.';
+    html += '<br><br>Tu as déjà l’app Tsiky sur ton téléphone ? ';
+    html += 'Son icône suffit : ta discussion y reste enregistrée. ';
+    html += 'Sinon, le bouton ouvre Tsiky ici même, et la flèche ← du ';
+    html += 'téléphone te ramènera sur cette page pour entrer ton code.';
     html += '</div>';
     html += '</div>';
 
@@ -433,4 +476,16 @@
 
     ancienLancementExamen(classeId, matiereId);
   };
+
+  // ---------- Au démarrage : retour de Tsiky ----------
+  // L'élève revient avec la flèche ← après avoir écrit sur Tsiky. Si
+  // Chrome recharge Guide au lieu de le ranimer, la page de paiement
+  // mémorisée dans l'historique doit se réafficher toute seule. Ce bloc
+  // est en fin de fichier et paywall.js se charge en DERNIER (après
+  // accueil.js) : il se redessine après l'accueil du démarrage.
+  if (history.state && history.state.pageGuide === 'paiement') {
+    renduViaHistorique = true;
+    afficherPaiement(history.state.classeId, history.state.matiereId);
+    renduViaHistorique = false;
+  }
 })();
