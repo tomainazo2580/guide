@@ -576,39 +576,36 @@ function echapperHtml(t) {
 
 // ---------- Reglages ----------
 function afficherReglages() {
-  if (verrouExamen()) { afficherVerrouillage(); return; }
+  if (verrouExamen()) {
+    afficherVerrouillage();
+    return;
+  }
+
   majOnglets('reglages');
   majBarreBas(false);
 
   var sombre = localStorage.getItem('guide-theme') === 'sombre';
-  var nb = 0;
-  var cles = Object.keys(CONTENU);
-  for (var i = 0; i < cles.length; i++) {
-    nb += CONTENU[cles[i]].length;
-  }
 
   var html = '<h2 class="titre-page">⚙️ Réglages</h2>';
 
-  html += '<div class="reglage-ligne"><span>🌙 Mode sombre</span>' +
-    '<button class="switch' + (sombre ? ' on' : '') + '" onclick="basculerTheme()"><span class="switch-pastille"></span></button></div>';
-
-  html += '<div class="reglage-ligne"><span>Partager Guide</span>' +
-    '<button class="btn-nav" onclick="afficherPartage()">Ouvrir ›</button></div>';
+  html += '<div class="reglage-ligne">';
+  html += '<span>🌙 Mode sombre</span>';
+  html += '<button class="switch' + (sombre ? ' on' : '') + '" ';
+  html += 'type="button" onclick="basculerTheme()" ';
+  html += 'aria-label="Activer ou désactiver le mode sombre" ';
+  html += 'aria-pressed="' + (sombre ? 'true' : 'false') + '">';
+  html += '<span class="switch-pastille"></span>';
+  html += '</button></div>';
 
   html += '<h3 class="titre-section">ℹ️ À propos</h3>';
   html += '<div class="bloc bloc-definition">';
   html += '<div class="bloc-texte">';
-  html += '<strong>Guide</strong> t\'accompagne de la 6ème à la Terminale : leçons claires, exercices corrigés en 4 niveaux.<br><br>';
-  html += '🇲🇬 Basée sur le programme officiel de Madagascar, complétée par Guide.<br><br>';
-  html += '<strong>Moteur : ' + APP_VERSION + ' | Données : ' + VERSION + '</strong><br>';
-  html += '📶 Connexion Internet nécessaire pour le moment (le hors-ligne viendra à la fin).<br><br>';
-  html += '✓ Contenu chargé : ' + cles.length + ' matière(s), ' + nb + ' chapitre(s)<br><br>';
-  html += '💬 Une idée, un souci ? Écris-nous sur <a href="https://tomainazo2580.github.io/tsiky/" target="_blank" rel="noopener"><strong>Tsiky</strong></a> (gratuit) : 034 39 949 07';
+  html += '<strong>Guide</strong> — Leçons et exercices corrigés, ';
+  html += 'de la 6e à la Terminale.';
   html += '</div></div>';
 
   afficher(html);
 }
-
 // ---------- Utilitaires ----------
 function afficher(html) {
   var ancien = document.querySelector('.nav-flottant');
