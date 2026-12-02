@@ -34,7 +34,7 @@ enregistrerChapitres("2nde", "sp", [
             type: "schema",
             titre: "Exemple de chaîne en série",
             texte: "Borne + du générateur → résistance → DEL → borne −\n\nLes mêmes charges traversent successivement les deux composants. Le sens de branchement de la DEL est important."
-          },
+          }
         ]
       },
 
