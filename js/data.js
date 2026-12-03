@@ -1,6 +1,6 @@
 // ===== GUIDE — Classes, matières et chargement des chapitres =====
 
-var VERSION = 'v4.23';
+var VERSION = 'v4.24';
 
 var CLASSES = [
   { id: '6e', nom: 'Sixieme', dispo: true },
