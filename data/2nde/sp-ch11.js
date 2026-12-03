@@ -82,7 +82,13 @@ enregistrerChapitres("2nde", "sp", [
           {
             type: "tableau",
             titre: "Lire les caractéristiques",
-            texte: "Point d’application : endroit où la force est représentée sur le système.\n\nDirection : droite suivant laquelle la force agit, par exemple verticale ou horizontale.\n\nSens : orientation sur cette droite, par exemple vers le haut ou vers le bas.\n\nIntensité : valeur de la force, exprimée en newtons."
+            entetes: ["Caractéristique", "Signification"],
+            lignes: [
+              ["Point d’application", "Endroit où la force est représentée sur le système."],
+              ["Direction", "Droite suivant laquelle la force agit, par exemple verticale ou horizontale."],
+              ["Sens", "Orientation sur cette droite, par exemple vers le haut ou vers le bas."],
+              ["Intensité", "Valeur de la force, exprimée en newtons."]
+            ]
           },
           {
             type: "definition",
@@ -100,7 +106,7 @@ enregistrerChapitres("2nde", "sp", [
             texte: "Une force horizontale de 6 N est dirigée vers la droite. Avec l’échelle 1 cm pour 2 N, on trace depuis son point d’application une flèche horizontale vers la droite, de longueur 6 / 2 = 3 cm."
           },
           {
-            type: "schema",
+            type: "definition",
             titre: "Représentation",
             texte: "Point d’application A\n\nA •────────→ F\n\nLa flèche indique la direction et le sens. Sa longueur représente l’intensité selon l’échelle choisie."
           },
@@ -233,14 +239,21 @@ enregistrerChapitres("2nde", "sp", [
             texte: "1. Définir le système.\n2. Identifier les objets extérieurs qui agissent sur lui.\n3. Nommer chaque force non négligée.\n4. Indiquer, si possible, son point d’application, sa direction, son sens et son intensité.\n5. Tracer les vecteurs avec une échelle si l’énoncé le demande.\n6. Si nécessaire, calculer leur somme en tenant compte de leurs directions et de leurs sens."
           },
           {
-            type: "schema",
+            type: "definition",
             titre: "Livre immobile sur une table horizontale",
-            texte: "          ↑ R : action de la table\n          │\n       [ livre ]\n          │\n          ↓ P : poids\n     ───────────── table\n\nDans ce modèle, les forces verticales ont des sens opposés."
+            texte: "R : action de la table, vers le haut\n[ livre ]\nP : poids, vers le bas\n───────── table\n\nDans ce modèle, les forces verticales ont des sens opposés."
           },
           {
             type: "tableau",
             titre: "Erreurs fréquentes",
-            texte: "Erreur : exprimer un poids en kg.\nÀ faire : exprimer le poids en N et la masse en kg.\n\nErreur : utiliser une masse en g dans P = m × g avec g en N·kg⁻¹.\nÀ faire : convertir la masse en kg.\n\nErreur : confondre direction et sens.\nÀ faire : préciser par exemple « verticale, vers le bas ».\n\nErreur : inclure dans le bilan du livre la force que le livre exerce sur la table.\nÀ faire : ne garder que les forces exercées sur le livre.\n\nErreur : additionner les intensités de deux forces opposées sans tenir compte de leur sens.\nÀ faire : utiliser des signes ou une addition vectorielle."
+            entetes: ["Erreur", "À faire"],
+            lignes: [
+              ["Exprimer un poids en kg.", "Exprimer le poids en N et la masse en kg."],
+              ["Utiliser une masse en g dans P = m × g avec g en N·kg⁻¹.", "Convertir la masse en kg."],
+              ["Confondre direction et sens.", "Préciser par exemple « verticale, vers le bas »."],
+              ["Inclure dans le bilan du livre la force que le livre exerce sur la table.", "Ne garder que les forces exercées sur le livre."],
+              ["Additionner les intensités de deux forces opposées sans tenir compte de leur sens.", "Utiliser des signes ou une addition vectorielle."]
+            ]
           }
         ]
       }

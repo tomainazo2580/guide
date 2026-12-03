@@ -31,7 +31,7 @@ enregistrerChapitres("2nde", "sp", [
             texte: "Un schéma électrique représente les connexions par des traits et les composants par des symboles normalisés. Le dessin ci-dessous est une aide de lecture simplifiée ; pour un schéma normalisé, on utilise les symboles appris en classe."
           },
           {
-            type: "schema",
+            type: "exemple",
             titre: "Exemple de chaîne en série",
             texte: "Borne + du générateur → résistance → DEL → borne −\n\nLes mêmes charges traversent successivement les deux composants. Le sens de branchement de la DEL est important."
           }
@@ -90,9 +90,9 @@ enregistrerChapitres("2nde", "sp", [
             texte: "Dans le sens passant, le courant conventionnel traverse la diode de l’anode vers la cathode lorsqu’elle est suffisamment polarisée. Dans le sens opposé, une diode ordinaire bloque pratiquement le courant tant que ses limites sont respectées."
           },
           {
-            type: "schema",
+            type: "definition",
             titre: "Repérer les bornes",
-            texte: "Sens passant du courant conventionnel :\n\nanode A ── diode ── cathode K\n             I →\n\nLa diode est un composant polarisé : inverser ses bornes change son fonctionnement."
+            texte: "Sens passant du courant conventionnel :\n\nanode A ── diode ── cathode K (le courant I traverse dans ce sens)\n\nLa diode est un composant polarisé : inverser ses bornes change son fonctionnement."
           },
           {
             type: "definition",
@@ -225,10 +225,17 @@ enregistrerChapitres("2nde", "sp", [
           {
             type: "tableau",
             titre: "Erreurs fréquentes",
-            texte: "Erreur : appliquer U = R × I à la diode comme si sa résistance était constante.\nÀ faire : utiliser le modèle de diode donné.\n\nErreur : oublier de convertir les mA en A.\nÀ faire : diviser par 1 000.\n\nErreur : utiliser la tension du générateur comme tension de la résistance sans tenir compte de la DEL.\nÀ faire : utiliser l’additivité des tensions.\n\nErreur : supposer qu’une diode conduit de façon identique dans les deux sens.\nÀ faire : repérer son anode et sa cathode.\n\nErreur : conclure qu’un transistor est saturé sans donnée suffisante.\nÀ faire : utiliser les conditions précisées dans l’énoncé."
+            entetes: ["Erreur", "À faire"],
+            lignes: [
+              ["Appliquer U = R × I à la diode comme si sa résistance était constante.", "Utiliser le modèle de diode donné."],
+              ["Oublier de convertir les mA en A.", "Diviser par 1 000."],
+              ["Utiliser la tension du générateur comme tension de la résistance sans tenir compte de la DEL.", "Utiliser l’additivité des tensions."],
+              ["Supposer qu’une diode conduit de façon identique dans les deux sens.", "Repérer son anode et sa cathode."],
+              ["Conclure qu’un transistor est saturé sans donnée suffisante.", "Utiliser les conditions précisées dans l’énoncé."]
+            ]
           },
           {
-            type: "schema",
+            type: "regle",
             titre: "À retenir",
             texte: "Résistance : U_R = R × I\n\nDiode : composant polarisé\n\nDEL passante en série avec une résistance :\nU_générateur = U_R + U_DEL\n\nTransistor : composant à trois bornes pouvant servir d’interrupteur électronique."
           }

@@ -68,9 +68,9 @@ enregistrerChapitres("2nde", "sp", [
             texte: "Pour une électrolyse alimentée par un générateur à courant continu, la cathode est reliée à la borne négative du générateur et l’anode à sa borne positive. Cette règle de polarité concerne l’électrolyse ; elle ne doit pas être généralisée sans précaution à une pile."
           },
           {
-            type: "schema",
+            type: "definition",
             titre: "Schéma de principe",
-            texte: "Borne négative du générateur ── cathode (−)\n                                  │\n                         solution ionique\n                                  │\nBorne positive du générateur ─── anode (+)\n\nDans la solution : les cations se dirigent vers la cathode et les anions vers l’anode."
+            texte: "Borne négative du générateur ── cathode (−)\nSolution ionique entre les deux électrodes\nBorne positive du générateur ─── anode (+)\n\nDans la solution : les cations se dirigent vers la cathode et les anions vers l’anode."
           },
           {
             type: "remarque",
@@ -120,7 +120,7 @@ enregistrerChapitres("2nde", "sp", [
             texte: "Dans Cu²⁺ + 2 e⁻ → Cu :\n\nÀ gauche : charge totale +2 + 2 × (−1) = 0.\nÀ droite : le cuivre métallique est neutre, donc la charge vaut 0.\n\nIl y a aussi un atome de cuivre de chaque côté."
           },
           {
-            type: "schema",
+            type: "regle",
             titre: "Mémo",
             texte: "CATHODE : réduction, gain d’électrons\nEspèce + électrons → produit\n\nANODE : oxydation, perte d’électrons\nEspèce → produit + électrons"
           }
@@ -240,10 +240,18 @@ enregistrerChapitres("2nde", "sp", [
           {
             type: "tableau",
             titre: "Erreurs fréquentes",
-            texte: "Erreur : dire que les électrons circulent dans la solution comme dans le fil métallique.\nÀ faire : dans la solution, le courant est notamment lié au déplacement des ions.\n\nErreur : placer l’oxydation à la cathode.\nÀ faire : cathode = réduction ; anode = oxydation.\n\nErreur : oublier que la polarité indiquée ici concerne une électrolyse.\nÀ faire : ne pas la généraliser à une pile.\n\nErreur : additionner les demi-équations sans égaliser les électrons.\nÀ faire : égaliser puis simplifier les électrons.\n\nErreur : utiliser une durée en minutes dans Q = I × t.\nÀ faire : convertir la durée en secondes.\n\nErreur : prévoir les produits d’une solution aqueuse sans information sur les réactions.\nÀ faire : utiliser les conditions et demi-équations données."
+            entetes: ["Erreur", "À faire"],
+            lignes: [
+              ["Dire que les électrons circulent dans la solution comme dans le fil métallique.", "Dans la solution, le courant est notamment lié au déplacement des ions."],
+              ["Placer l’oxydation à la cathode.", "Cathode = réduction ; anode = oxydation."],
+              ["Oublier que la polarité indiquée ici concerne une électrolyse.", "Ne pas la généraliser à une pile."],
+              ["Additionner les demi-équations sans égaliser les électrons.", "Égaliser puis simplifier les électrons."],
+              ["Utiliser une durée en minutes dans Q = I × t.", "Convertir la durée en secondes."],
+              ["Prévoir les produits d’une solution aqueuse sans information sur les réactions.", "Utiliser les conditions et demi-équations données."]
+            ]
           },
           {
-            type: "schema",
+            type: "regle",
             titre: "À retenir",
             texte: "Générateur → passage du courant → transformation chimique\n\nCathode : réduction, gain d’électrons\nAnode : oxydation, perte d’électrons\n\nQ = I × t\nn(e⁻) = Q / F"
           },

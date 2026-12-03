@@ -85,9 +85,9 @@ enregistrerChapitres("2nde", "sp", [
             texte: "La droite d’action d’une force est la droite passant par son point d’application et suivant sa direction. Deux forces peuvent être parallèles sans avoir la même droite d’action."
           },
           {
-            type: "schema",
+            type: "definition",
             titre: "Deux forces alignées",
-            texte: "           ↑ F₂\n           │\n        [solide]\n           │\n           ↓ F₁\n\nMême droite d’action, sens opposés et même intensité."
+            texte: "F₂ vers le haut\n[solide]\nF₁ vers le bas\n\nMême droite d’action, sens opposés et même intensité."
           },
           {
             type: "exemple",
@@ -122,9 +122,9 @@ enregistrerChapitres("2nde", "sp", [
             texte: "1. Choisir une échelle de représentation.\n2. Tracer le vecteur de la première force.\n3. À son extrémité, tracer le vecteur de la deuxième force en conservant sa direction, son sens et sa longueur à l’échelle.\n4. À la nouvelle extrémité, tracer le vecteur de la troisième force.\n5. Si la somme des forces est nulle, le dernier vecteur ramène au point de départ : le triangle est fermé."
           },
           {
-            type: "schema",
+            type: "definition",
             titre: "Triangle des forces",
-            texte: "Départ •──────→•\n        ↖      ↙\n         \\    /\n           •\n\nLes flèches sont placées bout à bout. Un triangle fermé représente une somme vectorielle nulle."
+            texte: "Départ •──────→•\nLes deux autres flèches (↖ puis ↙) referment le triangle.\n\nLes flèches sont placées bout à bout. Un triangle fermé représente une somme vectorielle nulle."
           },
           {
             type: "remarque",
@@ -200,10 +200,17 @@ enregistrerChapitres("2nde", "sp", [
           {
             type: "tableau",
             titre: "Erreurs fréquentes",
-            texte: "Erreur : conclure à l’équilibre dès que les intensités de deux forces sont égales.\nÀ faire : vérifier aussi leurs sens et leur droite d’action.\n\nErreur : croire qu’une somme des forces nulle garantit toujours l’absence de rotation.\nÀ faire : considérer aussi les moments des forces.\n\nErreur : inclure dans le bilan une force exercée par le solide sur un autre objet.\nÀ faire : ne retenir que les forces exercées sur le solide étudié.\n\nErreur : confondre masse et poids.\nÀ faire : convertir la masse en kg et calculer P = m × g en N.\n\nErreur : dire qu’un objet immobile ne peut subir aucun frottement.\nÀ faire : envisager un frottement statique si la situation le nécessite."
+            entetes: ["Erreur", "À faire"],
+            lignes: [
+              ["Conclure à l’équilibre dès que les intensités de deux forces sont égales.", "Vérifier aussi leurs sens et leur droite d’action."],
+              ["Croire qu’une somme des forces nulle garantit toujours l’absence de rotation.", "Considérer aussi les moments des forces."],
+              ["Inclure dans le bilan une force exercée par le solide sur un autre objet.", "Ne retenir que les forces exercées sur le solide étudié."],
+              ["Confondre masse et poids.", "Convertir la masse en kg et calculer P = m × g en N."],
+              ["Dire qu’un objet immobile ne peut subir aucun frottement.", "Envisager un frottement statique si la situation le nécessite."]
+            ]
           },
           {
-            type: "schema",
+            type: "regle",
             titre: "À retenir",
             texte: "Solide au repos dans le référentiel choisi\n                ↓\nSomme vectorielle des forces = 0\nSomme des moments = 0\n\nPour deux forces non nulles :\nmême droite d’action, sens opposés, même intensité."
           }

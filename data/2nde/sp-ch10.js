@@ -60,12 +60,17 @@ enregistrerChapitres("2nde", "sp", [
           {
             type: "tableau",
             titre: "Quelques formes de trajectoires",
-            texte: "Trajectoire rectiligne : les positions sont sur une droite.\n\nTrajectoire circulaire : les positions sont sur un cercle ou un arc de cercle.\n\nTrajectoire curviligne : les positions suivent une courbe. Une trajectoire circulaire est un cas particulier de trajectoire curviligne."
+            entetes: ["Trajectoire", "Description"],
+            lignes: [
+              ["Trajectoire rectiligne", "Les positions sont sur une droite."],
+              ["Trajectoire circulaire", "Les positions sont sur un cercle ou un arc de cercle."],
+              ["Trajectoire curviligne", "Les positions suivent une courbe. Une trajectoire circulaire est un cas particulier de trajectoire curviligne."]
+            ]
           },
           {
-            type: "schema",
+            type: "definition",
             titre: "Exemples de trajectoires",
-            texte: "Rectiligne :   A •────•────•────• B\n\nCirculaire :          •\n                    /   \\\n                   •     •\n                    \\   /\n                      •\n\nLa forme dépend du point étudié et du référentiel."
+            texte: "Rectiligne : A •────•────•────• B\n\nCirculaire : les positions se placent sur un cercle.\n\nLa forme dépend du point étudié et du référentiel."
           },
           {
             type: "exemple",
@@ -142,7 +147,7 @@ enregistrerChapitres("2nde", "sp", [
             texte: "Le vecteur vitesse d’un point en mouvement indique sa vitesse à un instant donné. Il est tangent à la trajectoire, orienté dans le sens du mouvement, et sa longueur sur un schéma représente la valeur de la vitesse selon une échelle choisie."
           },
           {
-            type: "schema",
+            type: "definition",
             titre: "Sur une trajectoire droite",
             texte: "Sens du mouvement : vers la droite\n\nTrajectoire : ─────•────────────\n                   M ─────→ v\n\nLe vecteur vitesse en M est dirigé suivant la trajectoire et orienté vers la droite."
           },
@@ -199,7 +204,7 @@ enregistrerChapitres("2nde", "sp", [
             texte: "Lorsque les positions sont relevées à intervalles de temps égaux :\n• des écarts successifs égaux indiquent une vitesse de valeur constante dans les cas simples étudiés ;\n• des écarts qui augmentent indiquent une vitesse qui augmente ;\n• des écarts qui diminuent indiquent une vitesse qui diminue.\n\nIl faut aussi regarder la forme de la trajectoire."
           },
           {
-            type: "schema",
+            type: "definition",
             titre: "Positions à intervalles de temps égaux",
             texte: "Uniforme :  •──•──•──•──•\n\nAccéléré :  •─•──•───•────•\n\nRalenti :   •────•───•──•─•\n\nCes schémas représentent un mouvement rectiligne vers la droite."
           }
@@ -216,9 +221,9 @@ enregistrerChapitres("2nde", "sp", [
             texte: "Pour étudier un mouvement rectiligne, on peut choisir un axe orienté, une origine O et une unité de longueur. La coordonnée x d’un point peut être positive, négative ou nulle."
           },
           {
-            type: "schema",
+            type: "definition",
             titre: "Axe orienté",
-            texte: "Sens positif →\n\n────•────────•────────•────→ x\n   −2 m      O       +3 m"
+            texte: "Sens positif →\n\n────•────────•────────•────→ x\n\nSur l’axe, de gauche à droite : −2 m, puis O (l’origine), puis +3 m."
           },
           {
             type: "regle",
@@ -287,10 +292,17 @@ enregistrerChapitres("2nde", "sp", [
           {
             type: "tableau",
             titre: "Erreurs fréquentes",
-            texte: "Erreur : décrire un mouvement sans préciser le référentiel.\nÀ faire : indiquer par rapport à quoi le mouvement est étudié.\n\nErreur : diviser la distance en mètres par une durée en minutes et annoncer un résultat en m/s.\nÀ faire : convertir la durée en secondes.\n\nErreur : confondre distance parcourue et déplacement.\nÀ faire : tenir compte du trajet et des éventuels demi-tours.\n\nErreur : dire qu’une vitesse de valeur constante implique un vecteur vitesse constant sur un cercle.\nÀ faire : vérifier aussi la direction du vecteur.\n\nErreur : oublier le signe de la vitesse algébrique.\nÀ faire : comparer le sens du mouvement à celui de l’axe."
+            entetes: ["Erreur", "À faire"],
+            lignes: [
+              ["Décrire un mouvement sans préciser le référentiel.", "Indiquer par rapport à quoi le mouvement est étudié."],
+              ["Diviser la distance en mètres par une durée en minutes et annoncer un résultat en m/s.", "Convertir la durée en secondes."],
+              ["Confondre distance parcourue et déplacement.", "Tenir compte du trajet et des éventuels demi-tours."],
+              ["Dire qu’une vitesse de valeur constante implique un vecteur vitesse constant sur un cercle.", "Vérifier aussi la direction du vecteur."],
+              ["Oublier le signe de la vitesse algébrique.", "Comparer le sens du mouvement à celui de l’axe."]
+            ]
           },
           {
-            type: "schema",
+            type: "regle",
             titre: "À retenir",
             texte: "Référentiel + positions successives → trajectoire\n\nVitesse moyenne sur un trajet : vₘ = d / Δt\n\nSur un axe : Δx = x_f − x_i\nVitesse algébrique moyenne : v̄ₓ = Δx / Δt\n\nMouvement rectiligne uniforme :\nx(t) = x₀ + vₓ × (t − t₀)"
           }

@@ -31,9 +31,9 @@ enregistrerChapitres("2nde", "sp", [
             texte: "À 25 °C :\n• une solution de pH inférieur à 7 est acide ;\n• une solution de pH égal à 7 est neutre ;\n• une solution de pH supérieur à 7 est basique."
           },
           {
-            type: "schema",
+            type: "definition",
             titre: "Repères sur l’échelle de pH",
-            texte: "Acide                   Neutre                  Basique\npH inférieur à 7  ←──── pH = 7 ────→  pH supérieur à 7\n\nPlus le pH est faible, plus la solution est acide."
+            texte: "Acide ←──── pH = 7 (neutre) ────→ Basique\n\npH inférieur à 7 : acide — pH supérieur à 7 : basique.\n\nPlus le pH est faible, plus la solution est acide."
           },
           {
             type: "remarque",
@@ -248,14 +248,21 @@ enregistrerChapitres("2nde", "sp", [
         titre: "Méthodes et erreurs à éviter",
         blocs: [
           {
-            type: "schema",
+            type: "regle",
             titre: "À retenir à 25 °C",
             texte: "pH < 7 : solution acide\npH = 7 : solution neutre\npH > 7 : solution basique\n\nAcide : cède H⁺\nBase : capte H⁺\n\nH₃O⁺ + OH⁻ → 2 H₂O"
           },
           {
             type: "tableau",
             titre: "Erreurs fréquentes",
-            texte: "Erreur : dire qu’une solution de pH 3 est moins acide qu’une solution de pH 5.\nÀ faire : le pH 3 est plus faible, donc la solution est plus acide.\n\nErreur : donner une unité au pH.\nÀ faire : le pH est sans unité.\n\nErreur : penser qu’une dilution transforme forcément une solution acide en solution basique.\nÀ faire : son pH se rapproche de la neutralité dans les conditions habituelles.\n\nErreur : penser qu’un mélange acide-base est toujours neutre.\nÀ faire : comparer les quantités et étudier les espèces présentes.\n\nErreur : confondre une espèce acide avec une solution acide.\nÀ faire : préciser si l’on parle de l’espèce ou de la solution."
+            entetes: ["Erreur", "À faire"],
+            lignes: [
+              ["Dire qu’une solution de pH 3 est moins acide qu’une solution de pH 5.", "Le pH 3 est plus faible, donc la solution est plus acide."],
+              ["Donner une unité au pH.", "Le pH est sans unité."],
+              ["Penser qu’une dilution transforme forcément une solution acide en solution basique.", "Son pH se rapproche de la neutralité dans les conditions habituelles."],
+              ["Penser qu’un mélange acide-base est toujours neutre.", "Comparer les quantités et étudier les espèces présentes."],
+              ["Confondre une espèce acide avec une solution acide.", "Préciser si l’on parle de l’espèce ou de la solution."]
+            ]
           },
           {
             type: "remarque",

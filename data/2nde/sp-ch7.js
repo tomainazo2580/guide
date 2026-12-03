@@ -26,7 +26,7 @@ enregistrerChapitres("2nde", "sp", [
             texte: "Lorsqu’une quantité de sucre se dissout entièrement dans l’eau, le sucre est le soluté, l’eau est le solvant et l’eau sucrée est la solution aqueuse."
           },
           {
-            type: "schema",
+            type: "definition",
             titre: "Dissolution",
             texte: "Soluté + solvant\n       ↓ dissolution\nSolution homogène"
           },
@@ -258,14 +258,21 @@ enregistrerChapitres("2nde", "sp", [
             texte: "Pour une masse dissoute et un volume : Cₘ = m / V.\n\nPour une quantité de matière et un volume : C = n / V.\n\nPour passer de l’une à l’autre : Cₘ = C × M.\n\nPour une dilution : Cₘère × Vₘère = C_fille × V_fille."
           },
           {
-            type: "schema",
+            type: "definition",
             titre: "Chemin de calcul",
             texte: "Masse dissoute m\n    ↓ n = m / M\nQuantité de matière n\n    ↓ C = n / V\nConcentration molaire C\n\nPour une dilution :\nSolution mère → prélèvement → ajout de solvant → solution fille"
           },
           {
             type: "tableau",
             titre: "Erreurs fréquentes",
-            texte: "Erreur : utiliser 250 mL comme si c’était 250 L.\nÀ faire : convertir 250 mL en 0,250 L.\n\nErreur : utiliser le volume d’eau initial au lieu du volume final de solution.\nÀ faire : employer le volume final indiqué.\n\nErreur : oublier le coefficient 2 pour Cl⁻ dans la dissolution de CaCl₂.\nÀ faire : lire les coefficients de l’équation ajustée.\n\nErreur : croire qu’une dilution diminue la quantité de soluté du prélèvement.\nÀ faire : elle diminue sa concentration, mais conserve sa quantité si aucune perte ni réaction n’a lieu.\n\nErreur : confondre le volume final avec le volume de solvant ajouté.\nÀ faire : identifier ce que représente chaque volume."
+            entetes: ["Erreur", "À faire"],
+            lignes: [
+              ["Utiliser 250 mL comme si c’était 250 L.", "Convertir 250 mL en 0,250 L."],
+              ["Utiliser le volume d’eau initial au lieu du volume final de solution.", "Employer le volume final indiqué."],
+              ["Oublier le coefficient 2 pour Cl⁻ dans la dissolution de CaCl₂.", "Lire les coefficients de l’équation ajustée."],
+              ["Croire qu’une dilution diminue la quantité de soluté du prélèvement.", "Elle diminue sa concentration, mais conserve sa quantité si aucune perte ni réaction n’a lieu."],
+              ["Confondre le volume final avec le volume de solvant ajouté.", "Identifier ce que représente chaque volume."]
+            ]
           },
           {
             type: "remarque",

@@ -137,7 +137,7 @@ enregistrerChapitres("2nde", "sp", [
             texte: "n = m / M\n\nm = n × M\n\nM = m / n, si n est non nulle.\n\nAvec m en g et M en g·mol⁻¹, on obtient n en mol."
           },
           {
-            type: "schema",
+            type: "definition",
             titre: "Passer d’une grandeur à l’autre",
             texte: "Masse m en g\n   ↓ diviser par M\nQuantité de matière n en mol\n   ↓ multiplier par Nₐ\nNombre d’entités N\n\nPour remonter : diviser par Nₐ, puis multiplier par M."
           },
@@ -223,10 +223,17 @@ enregistrerChapitres("2nde", "sp", [
           {
             type: "tableau",
             titre: "Erreurs fréquentes",
-            texte: "Erreur : utiliser la masse en kg avec une masse molaire en g·mol⁻¹.\nÀ faire : convertir la masse en g.\n\nErreur : calculer M(H₂O) en oubliant le 2.\nÀ faire : compter tous les atomes de la formule.\n\nErreur : confondre 1 mol de O₂ avec 1 mol d’atomes O.\nÀ faire : préciser les entités ; 1 mol de O₂ contient 2 mol d’atomes O.\n\nErreur : utiliser directement les coefficients d’une équation comme des rapports de masses.\nÀ faire : travailler d’abord en mol, puis convertir avec les masses molaires.\n\nErreur : attribuer au produit toute la masse initiale alors qu’un réactif reste.\nÀ faire : tenir compte des substances restantes."
+            entetes: ["Erreur", "À faire"],
+            lignes: [
+              ["Utiliser la masse en kg avec une masse molaire en g·mol⁻¹.", "Convertir la masse en g."],
+              ["Calculer M(H₂O) en oubliant le 2.", "Compter tous les atomes de la formule."],
+              ["Confondre 1 mol de O₂ avec 1 mol d’atomes O.", "Préciser les entités ; 1 mol de O₂ contient 2 mol d’atomes O."],
+              ["Utiliser directement les coefficients d’une équation comme des rapports de masses.", "Travailler d’abord en mol, puis convertir avec les masses molaires."],
+              ["Attribuer au produit toute la masse initiale alors qu’un réactif reste.", "Tenir compte des substances restantes."]
+            ]
           },
           {
-            type: "schema",
+            type: "regle",
             titre: "Formules essentielles",
             texte: "N = n × Nₐ\nn = N / Nₐ\n\nn = m / M\nm = n × M\n\nN : nombre d’entités\nn : quantité de matière en mol\nm : masse en g\nM : masse molaire en g·mol⁻¹\nNₐ ≈ 6,02 × 10²³ mol⁻¹"
           }

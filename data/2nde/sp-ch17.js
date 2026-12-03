@@ -31,9 +31,9 @@ enregistrerChapitres("2nde", "sp", [
             texte: "Le travail et le moment d’une force ont des unités de mêmes dimensions, mais ce sont des grandeurs différentes. On exprime le travail en joules et le moment en newton-mètres."
           },
           {
-            type: "schema",
+            type: "definition",
             titre: "Force parallèle au déplacement",
-            texte: "A •──────────────→• B\n      déplacement\n      F ─────────→\n\nLa force et le déplacement ont le même sens : α = 0°."
+            texte: "A •──────────────→• B\nDéplacement : ─────→   Force F : ─────→\n\nLa force et le déplacement ont le même sens : α = 0°."
           },
           {
             type: "exemple",
@@ -65,7 +65,12 @@ enregistrerChapitres("2nde", "sp", [
           {
             type: "tableau",
             titre: "Trois cas utiles",
-            texte: "Même direction et même sens : α = 0°, donc W = F × AB.\n\nDirections perpendiculaires : α = 90°, donc W = 0.\n\nMême direction et sens opposés : α = 180°, donc W = −F × AB."
+            entetes: ["Cas", "Résultat"],
+            lignes: [
+              ["Même direction et même sens", "α = 0°, donc W = F × AB."],
+              ["Directions perpendiculaires", "α = 90°, donc W = 0."],
+              ["Même direction et sens opposés", "α = 180°, donc W = −F × AB."]
+            ]
           },
           {
             type: "exemple",
@@ -245,14 +250,21 @@ enregistrerChapitres("2nde", "sp", [
         titre: "Méthodes et erreurs à éviter",
         blocs: [
           {
-            type: "schema",
+            type: "regle",
             titre: "Formules à retenir",
             texte: "Force constante, déplacement rectiligne :\nW = F × AB × cos(α)\n\nTravail du poids :\nW_AB(P) = m × g × (z_A − z_B)\n\nE_c = ½mv²\nE_p = mgz\nE_m = E_c + E_p\n\nΔE_c = somme des travaux\nP_moy = W / Δt"
           },
           {
             type: "tableau",
             titre: "Erreurs fréquentes",
-            texte: "Erreur : oublier le sens de la force.\nÀ faire : déterminer l’angle entre force et déplacement pour trouver le signe du travail.\n\nErreur : utiliser une vitesse en km/h dans E_c = ½mv².\nÀ faire : convertir en m/s.\n\nErreur : oublier de mettre la vitesse au carré.\nÀ faire : calculer v² avant de multiplier.\n\nErreur : supposer que l’énergie mécanique se conserve malgré des frottements importants.\nÀ faire : examiner les forces et leurs travaux.\n\nErreur : confondre énergie et puissance.\nÀ faire : exprimer l’énergie en J et la puissance en W."
+            entetes: ["Erreur", "À faire"],
+            lignes: [
+              ["Oublier le sens de la force.", "Déterminer l’angle entre force et déplacement pour trouver le signe du travail."],
+              ["Utiliser une vitesse en km/h dans E_c = ½mv².", "Convertir en m/s."],
+              ["Oublier de mettre la vitesse au carré.", "Calculer v² avant de multiplier."],
+              ["Supposer que l’énergie mécanique se conserve malgré des frottements importants.", "Examiner les forces et leurs travaux."],
+              ["Confondre énergie et puissance.", "Exprimer l’énergie en J et la puissance en W."]
+            ]
           },
           {
             type: "methode",

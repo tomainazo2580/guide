@@ -100,7 +100,7 @@ enregistrerChapitres("2nde", "sp", [
             texte: "Une quantité de mouvement totale nulle ne signifie pas nécessairement que chaque objet est immobile. Les quantités de mouvement de plusieurs objets peuvent se compenser."
           },
           {
-            type: "schema",
+            type: "exemple",
             titre: "Exemple de compensation",
             texte: "A : 1 kg à 2 m/s vers la droite → pₓ = +2 kg·m/s\nB : 1 kg à 2 m/s vers la gauche → pₓ = −2 kg·m/s\n\nPour le système A + B : p_total,x = 0."
           }
@@ -188,10 +188,17 @@ enregistrerChapitres("2nde", "sp", [
           {
             type: "tableau",
             titre: "Erreurs fréquentes",
-            texte: "Erreur : utiliser une masse en grammes avec une vitesse en m/s et donner le résultat en kg·m/s.\nÀ faire : convertir la masse en kg.\n\nErreur : additionner les vitesses sans tenir compte de leur sens.\nÀ faire : choisir un axe et utiliser des signes.\n\nErreur : supposer la quantité de mouvement d’un seul objet conservée pendant un choc.\nÀ faire : définir le système et examiner les forces extérieures.\n\nErreur : affirmer que l’énergie cinétique est toujours conservée lors d’un choc.\nÀ faire : distinguer quantité de mouvement et énergie cinétique.\n\nErreur : calculer Δp en faisant p_initiale − p_finale.\nÀ faire : utiliser Δp = p_finale − p_initiale."
+            entetes: ["Erreur", "À faire"],
+            lignes: [
+              ["Utiliser une masse en grammes avec une vitesse en m/s et donner le résultat en kg·m/s.", "Convertir la masse en kg."],
+              ["Additionner les vitesses sans tenir compte de leur sens.", "Choisir un axe et utiliser des signes."],
+              ["Supposer la quantité de mouvement d’un seul objet conservée pendant un choc.", "Définir le système et examiner les forces extérieures."],
+              ["Affirmer que l’énergie cinétique est toujours conservée lors d’un choc.", "Distinguer quantité de mouvement et énergie cinétique."],
+              ["Calculer Δp en faisant p_initiale − p_finale.", "Utiliser Δp = p_finale − p_initiale."]
+            ]
           },
           {
-            type: "schema",
+            type: "regle",
             titre: "À retenir",
             texte: "Pour un objet : p = m × v\n\nPour un système : p_total = somme vectorielle des quantités de mouvement\n\nSi la conservation est applicable :\np_total avant = p_total après\n\nPour une résultante constante :\nΔp = F_résultante × Δt"
           }

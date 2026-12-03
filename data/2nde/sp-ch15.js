@@ -26,9 +26,9 @@ enregistrerChapitres("2nde", "sp", [
             texte: "Un circuit fermé comporte un chemin conducteur continu permettant la circulation du courant. Si ce chemin est interrompu, par exemple par un interrupteur ouvert, le circuit est ouvert et le courant ne circule pas dans la branche interrompue."
           },
           {
-            type: "schema",
+            type: "definition",
             titre: "Circuit simple",
-            texte: "       interrupteur fermé    lampe\n   ┌────────o──o────────────( L )───┐\n   │                                │\n   └────────── générateur ──────────┘\n\nLe schéma représente une boucle fermée."
+            texte: "Une seule boucle : générateur ── interrupteur fermé ── lampe ( L ) ── retour au générateur.\n\nLe schéma représente une boucle fermée."
           },
           {
             type: "remarque",
@@ -110,9 +110,9 @@ enregistrerChapitres("2nde", "sp", [
             texte: "La tension et l’intensité sont deux grandeurs différentes. Une tension peut exister aux bornes d’un interrupteur ouvert alors que l’intensité dans sa branche est nulle."
           },
           {
-            type: "schema",
+            type: "definition",
             titre: "Branchement d’un voltmètre",
-            texte: "A •────────[ dipôle ]────────• B\n  │                          │\n  └──────────( V )───────────┘\n\nLe voltmètre est branché entre A et B."
+            texte: "A •────────[ dipôle ]────────• B\nEn dérivation : le voltmètre ( V ) est relié à la fois à A et à B.\n\nLe voltmètre est branché entre A et B."
           }
         ]
       },
@@ -152,9 +152,9 @@ enregistrerChapitres("2nde", "sp", [
             texte: "Un courant de 0,50 A arrive à un nœud et se partage en deux courants sortants. Si le premier vaut 0,20 A, le second vaut : 0,50 − 0,20 = 0,30 A."
           },
           {
-            type: "schema",
+            type: "definition",
             titre: "Deux lampes en dérivation",
-            texte: "              ┌────( L1 )────┐\n   générateur │              │\n              └────( L2 )────┘\n\nLes deux lampes sont reliées aux mêmes deux nœuds : elles ont la même tension."
+            texte: "Générateur relié à deux branches : une branche avec la lampe ( L1 ), une branche avec la lampe ( L2 ).\n\nLes deux lampes sont reliées aux mêmes deux nœuds : elles ont la même tension."
           },
           {
             type: "regle",
@@ -255,10 +255,17 @@ enregistrerChapitres("2nde", "sp", [
           {
             type: "tableau",
             titre: "Erreurs fréquentes",
-            texte: "Erreur : brancher un ampèremètre en dérivation aux bornes d’un générateur.\nÀ retenir : l’ampèremètre se branche en série.\n\nErreur : brancher un voltmètre en série.\nÀ retenir : le voltmètre se branche en dérivation.\n\nErreur : utiliser 200 mA comme 200 A.\nÀ faire : 200 mA = 0,200 A.\n\nErreur : additionner les tensions de deux dipôles reliés aux mêmes deux nœuds.\nÀ faire : leurs tensions sont égales si elles sont prises dans le même ordre.\n\nErreur : confondre puissance et énergie.\nÀ faire : P s’exprime en W et E en J ou en Wh."
+            entetes: ["Erreur", "À faire"],
+            lignes: [
+              ["Brancher un ampèremètre en dérivation aux bornes d’un générateur.", "L’ampèremètre se branche en série."],
+              ["Brancher un voltmètre en série.", "Le voltmètre se branche en dérivation."],
+              ["Utiliser 200 mA comme 200 A.", "200 mA = 0,200 A."],
+              ["Additionner les tensions de deux dipôles reliés aux mêmes deux nœuds.", "Leurs tensions sont égales si elles sont prises dans le même ordre."],
+              ["Confondre puissance et énergie.", "P s’exprime en W et E en J ou en Wh."]
+            ]
           },
           {
-            type: "schema",
+            type: "regle",
             titre: "Formules essentielles",
             texte: "Q = I × Δt\n\nU = R × I\n\nP = U × I\nE = P × Δt\n\nÀ un nœud : somme des courants entrants = somme des courants sortants."
           }

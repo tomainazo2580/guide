@@ -26,7 +26,7 @@ enregistrerChapitres("2nde", "sp", [
             texte: "Les réactifs sont les espèces chimiques consommées au cours de la transformation. Les produits sont les espèces chimiques formées. Un réactif peut ne pas être entièrement consommé : il en reste alors à la fin."
           },
           {
-            type: "schema",
+            type: "definition",
             titre: "Lecture d’une transformation",
             texte: "État initial : réactifs présents\n        ↓ transformation chimique\nÉtat final : produits formés et éventuellement réactifs restants"
           },
@@ -223,10 +223,17 @@ enregistrerChapitres("2nde", "sp", [
           {
             type: "tableau",
             titre: "Erreurs fréquentes",
-            texte: "Erreur : modifier H₂O en H₂O₂ pour équilibrer.\nÀ faire : garder H₂O et placer un coefficient devant la formule.\n\nErreur : compter 2 H₂O comme 2 H et 1 O.\nÀ faire : compter 4 H et 2 O.\n\nErreur : supposer qu’un réactif a totalement disparu.\nÀ faire : vérifier si l’énoncé indique qu’il est entièrement consommé.\n\nErreur : oublier la charge dans une équation ionique.\nÀ faire : vérifier la charge totale des deux côtés.\n\nErreur : conclure qu’une réaction chimique a eu lieu dès qu’il y a des bulles.\nÀ faire : rechercher si de nouvelles espèces se sont formées."
+            entetes: ["Erreur", "À faire"],
+            lignes: [
+              ["Modifier H₂O en H₂O₂ pour équilibrer.", "Garder H₂O et placer un coefficient devant la formule."],
+              ["Compter 2 H₂O comme 2 H et 1 O.", "Compter 4 H et 2 O."],
+              ["Supposer qu’un réactif a totalement disparu.", "Vérifier si l’énoncé indique qu’il est entièrement consommé."],
+              ["Oublier la charge dans une équation ionique.", "Vérifier la charge totale des deux côtés."],
+              ["Conclure qu’une réaction chimique a eu lieu dès qu’il y a des bulles.", "Rechercher si de nouvelles espèces se sont formées."]
+            ]
           },
           {
-            type: "schema",
+            type: "regle",
             titre: "À retenir",
             texte: "Réactifs → produits\n\nFormules correctes → coefficients ajustés → vérification\n\nMême nombre d’atomes de chaque élément\nMême charge totale\nMême masse totale dans un système fermé"
           }

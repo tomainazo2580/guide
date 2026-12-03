@@ -58,9 +58,9 @@ enregistrerChapitres("2nde", "sp", [
             texte: "La valeur du moment d’une force par rapport à l’axe vaut :\n\n|M| = F × d.\n\nF est l’intensité de la force en newtons (N), d le bras de levier en mètres (m) et |M| la valeur du moment en newton-mètres (N·m)."
           },
           {
-            type: "schema",
+            type: "definition",
             titre: "Force perpendiculaire à une barre",
-            texte: "Axe O                    Point A\n  •────────────────────────•\n  <──────── d ────────────>│\n                           ↓ F\n\nLa force est perpendiculaire à OA : ici, le bras de levier est la distance OA."
+            texte: "Axe O •──────── d ────────• Point A\nAu point A : la force F pointe vers le bas, perpendiculaire à OA.\n\nLa force est perpendiculaire à OA : ici, le bras de levier est la distance OA."
           },
           {
             type: "exemple",
@@ -159,9 +159,9 @@ enregistrerChapitres("2nde", "sp", [
             texte: "Un levier est un solide pouvant tourner autour d’un axe ou d’un point d’appui. Une force appliquée à une certaine distance de cet appui peut agir sur une charge située à une autre distance."
           },
           {
-            type: "schema",
+            type: "definition",
             titre: "Levier simple",
-            texte: "Force F₁ vers le bas        Force F₂ vers le bas\n       ↓                            ↓\n       •────────────O───────────────•\n                    ▲\n                 axe fixe\n\nSi les forces sont perpendiculaires au levier, les bras de levier sont les distances à O."
+            texte: "Force F₁ vers le bas\n•────────────O───────────────• Force F₂ vers le bas\nL’axe fixe est au point O.\n\nSi les forces sont perpendiculaires au levier, les bras de levier sont les distances à O."
           },
           {
             type: "regle",
@@ -193,10 +193,17 @@ enregistrerChapitres("2nde", "sp", [
           {
             type: "tableau",
             titre: "Erreurs fréquentes",
-            texte: "Erreur : utiliser une distance en cm et annoncer un résultat en N·m.\nÀ faire : convertir les cm en m.\n\nErreur : prendre systématiquement la distance entre l’axe et le point d’application comme bras de levier.\nÀ faire : utiliser la distance perpendiculaire à la droite d’action.\n\nErreur : donner le même signe à deux moments de sens de rotation opposés.\nÀ faire : choisir une convention et examiner chaque force.\n\nErreur : oublier le poids de la barre sans justification.\nÀ faire : le prendre en compte, sauf si son moment est nul ou s’il est négligé dans l’énoncé.\n\nErreur : croire qu’une force de moment nul est forcément nulle.\nÀ faire : vérifier si sa droite d’action passe par l’axe."
+            entetes: ["Erreur", "À faire"],
+            lignes: [
+              ["Utiliser une distance en cm et annoncer un résultat en N·m.", "Convertir les cm en m."],
+              ["Prendre systématiquement la distance entre l’axe et le point d’application comme bras de levier.", "Utiliser la distance perpendiculaire à la droite d’action."],
+              ["Donner le même signe à deux moments de sens de rotation opposés.", "Choisir une convention et examiner chaque force."],
+              ["Oublier le poids de la barre sans justification.", "Le prendre en compte, sauf si son moment est nul ou s’il est négligé dans l’énoncé."],
+              ["Croire qu’une force de moment nul est forcément nulle.", "Vérifier si sa droite d’action passe par l’axe."]
+            ]
           },
           {
-            type: "schema",
+            type: "regle",
             titre: "À retenir",
             texte: "Valeur du moment : |M| = F × d\n\nd : distance perpendiculaire entre l’axe et la droite d’action.\n\nPour un solide en équilibre autour d’un axe fixe :\nΣM = 0."
           }
