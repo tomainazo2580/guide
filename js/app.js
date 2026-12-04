@@ -1,4 +1,12 @@
 // ===== GUIDE - Moteur de l'application =====
+// v3.12 - UNE SEULE APP (décision de Binou) : 1) la bannière « Installer »
+//         quitte l'accueil — les cartes ne bougent plus jamais selon que
+//         la bannière existe ou non ; 2) « Partager Guide » est retiré
+//         (le partage de Tsiky vit dans Tsiky) ; 3) Réglages épurés :
+//         fini le SMS, les notes raccourcies à l'essentiel ; 4) « Mes
+//         accès premium » regroupé PAR CLASSE — une ligne par classe
+//         (ex. « 2nde — toutes les matières — jusqu'au 5/3/2027 ») au
+//         lieu d'une longue liste matière par matière.
 // v3.11 - bouton Installer réparé : il ouvre la vraie fenêtre d'installation
 //         de Chrome tout de suite, et la bannière disparaît (et ne revient
 //         plus) dès que Guide est installé sur le téléphone ;
@@ -7,7 +15,7 @@
 //         note « accès sur cet appareil » (venue du paywall), version affichée
 // v3.9 - accueil epure, matieres 2 lignes, vrai QR, accents dores
 
-var APP_VERSION = 'v3.11';
+var APP_VERSION = 'v3.12';
 
 var ecran = document.getElementById('ecran');
 
@@ -31,105 +39,6 @@ function simplifierTexte(texte) {
 function majBarreBas(cacher) {
   var nav = document.querySelector('.barre-bas');
   if (nav) nav.classList.toggle('cachee', !!cacher);
-}
-
-// ---------- Installation (banniere) ----------
-// Chrome ne déclenche l'événement d'installation qu'une fois par page, et
-// il peut arriver TÔT — pendant le téléchargement des cours, avant que
-// app.js soit prêt. index.html le capture donc dès la première ligne et
-// le range dans window.__guideInstallPrompt. C'est ça qui permet au
-// bouton « Installer » d'ouvrir la vraie fenêtre d'installation tout de
-// suite, au lieu d'afficher des instructions manuelles.
-var installPrompt = window.__guideInstallPrompt || null;
-window.addEventListener('beforeinstallprompt', function(e) {
-  e.preventDefault();
-  installPrompt = e;
-});
-
-window.addEventListener('appinstalled', function() {
-  // Guide vient d'être installé : on s'en souvient pour ne plus jamais
-  // réafficher la bannière sur ce téléphone.
-  localStorage.setItem('guide-installe-oui', '1');
-  var b = document.getElementById('banniere-install');
-  if (b) b.remove();
-});
-
-function estInstalle() {
-  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
-    || window.navigator.standalone === true;
-}
-
-// L'app est-elle déjà installée, même quand on regarde Guide depuis un
-// onglet normal du navigateur ? (Android Chrome 84+ ; ailleurs on répond
-// « non » et tout marche comme avant.)
-function dejaInstallee() {
-  if (localStorage.getItem('guide-installe-oui') === '1') {
-    return Promise.resolve(true);
-  }
-  if (!navigator.getInstalledRelatedApps) {
-    return Promise.resolve(false);
-  }
-  return navigator.getInstalledRelatedApps().then(function(apps) {
-    for (var i = 0; i < apps.length; i++) {
-      if (apps[i] && apps[i].platform === 'webapp') {
-        localStorage.setItem('guide-installe-oui', '1');
-        return true;
-      }
-    }
-    return false;
-  }).catch(function() {
-    return false;
-  });
-}
-
-function banniereInstallVisible() {
-  if (estInstalle()) return false;
-  var ts = localStorage.getItem('guide-install-cache');
-  if (ts && (Date.now() - Number(ts)) < 7 * 24 * 60 * 60 * 1000) return false;
-  return true;
-}
-
-// Fait disparaître la bannière si Guide est déjà installé (vérification
-// silencieuse faite après le dessin de l'accueil).
-function retirerBanniereSiInstallee() {
-  var b = document.getElementById('banniere-install');
-  if (!b) return;
-  dejaInstallee().then(function(installee) {
-    if (!installee) return;
-    var b2 = document.getElementById('banniere-install');
-    if (b2) b2.remove();
-  });
-}
-
-function installerApp() {
-  dejaInstallee().then(function(installee) {
-    if (installee) {
-      // Guide est déjà sur le téléphone : la bannière n'a plus de raison
-      // d'exister, on la retire définitivement.
-      localStorage.setItem('guide-installe-oui', '1');
-      var b = document.getElementById('banniere-install');
-      if (b) b.remove();
-      alert('Guide est déjà installé sur ton téléphone !\n\nOuvre-le avec son icône sur ton écran d\'accueil.');
-      return;
-    }
-
-    if (installPrompt) {
-      // La vraie fenêtre d'installation de Chrome, tout de suite.
-      var evenement = installPrompt;
-      installPrompt = null;
-      evenement.prompt();
-      return;
-    }
-
-    // Chrome n'a rien proposé : instructions manuelles (rare).
-    alert("Pour installer Guide :\n\n1. Ouvre le menu ⋮ de Chrome (en haut à droite)\n2. Touche « Ajouter à l'écran d'accueil »\n3. Valide\n\nL'icône Guide apparaîtra sur ton écran d'accueil !");
-  });
-}
-
-function cacherInstall() {
-  localStorage.setItem('guide-install-cache', String(Date.now()));
-  var b = document.getElementById('banniere-install');
-  if (b) b.remove();
 }
 
 // ---------- Mode sombre ----------
@@ -178,15 +87,9 @@ function afficherAccueil() {
 
   var html = '<div class="accueil-fond">';
 
-  if (banniereInstallVisible()) {
-    html += '<div class="banniere-install" id="banniere-install">' +
-      '<span class="bi-icone">📲</span>' +
-      '<span class="bi-texte">Installe <strong>Guide</strong> sur ton téléphone</span>' +
-      '<button class="bi-btn" onclick="installerApp()">Installer</button>' +
-      '<button class="bi-x" onclick="cacherInstall()">✕</button>' +
-      '</div>';
-  }
-
+  // v3.12 : plus de bannière « Installer » — les cartes ne bougent jamais,
+  // que l'app soit installée ou pas. Un seul message d'installation :
+  // Tsiky (le Guide vit dedans).
   html += '<div class="acc-classes">';
   for (var j = 0; j < CLASSES.length; j++) {
     var c = CLASSES[j];
@@ -197,12 +100,10 @@ function afficherAccueil() {
 
   html += '<div class="acc-matieres" id="acc-matieres"></div>';
 
-  html += '<button class="acc-partager" onclick="afficherPartage()">Partager<br>Guide</button>';
-
+  // v3.12 : « Partager Guide » retiré — le partage de Tsiky vit dans Tsiky.
   html += '</div>';
   afficher(html);
   remplirMatieresAccueil();
-  retirerBanniereSiInstallee();
 }
 
 function choisirClasse(id) {
@@ -677,28 +578,49 @@ function afficherReglages() {
   html += '.reg-version { font-size: 12px; color: var(--texte-doux); margin-top: 6px; }';
   html += '</style>';
 
-  // Mes accès premium : ce que l'élève a déjà débloqué, avec la date de fin.
+  // Mes accès premium : regroupés PAR CLASSE (v3.12, demande de Binou).
+  // Avant : une ligne par matière — dès qu'une classe entière était
+  // débloquée, la liste devenait interminable. Maintenant : une ligne
+  // par classe et par date (« 2nde — toutes les matières — jusqu'au … »).
   html += '<h3 class="titre-section">Mes accès premium</h3>';
 
   var acces = lireAccesGuide();
   var lignes = '';
   for (var i = 0; i < CLASSES.length; i++) {
-    var mats = MATIERES[CLASSES[i].id] || [];
-    for (var j = 0; j < mats.length; j++) {
-      var cle = CLASSES[i].id + '|' + mats[j].id;
-      var entree = acces[cle];
-      if (entree && typeof entree === 'object' &&
-          typeof entree.expiration === 'number' &&
-          Date.now() < entree.expiration) {
-        var fin = new Date(entree.expiration);
-        lignes += '<div class="reg-carte reg-ligne">' +
-          '<span class="reg-nom">' +
-          echapperHtml(nomMatiere(CLASSES[i].id, mats[j].id)) + ' — ' +
-          echapperHtml(nomClasse(CLASSES[i].id)) + '</span>' +
-          '<span class="reg-date">jusqu\'au ' +
-          fin.getDate() + '/' + (fin.getMonth() + 1) + '/' +
-          fin.getFullYear() + '</span></div>';
+    var cidClasse = CLASSES[i].id;
+    var matsClasse = MATIERES[cidClasse] || [];
+    var nbDispo = 0;
+    for (var k = 0; k < matsClasse.length; k++) {
+      if (matsClasse[k].dispo) nbDispo++;
+    }
+    var parDate = {};
+    for (var j = 0; j < matsClasse.length; j++) {
+      var cleAcces = cidClasse + '|' + matsClasse[j].id;
+      var entreeAcces = acces[cleAcces];
+      if (entreeAcces && typeof entreeAcces === 'object' &&
+          typeof entreeAcces.expiration === 'number' &&
+          Date.now() < entreeAcces.expiration) {
+        if (!parDate[entreeAcces.expiration]) {
+          parDate[entreeAcces.expiration] = [];
+        }
+        parDate[entreeAcces.expiration].push(matsClasse[j]);
       }
+    }
+    var lesDates = Object.keys(parDate);
+    for (var d = 0; d < lesDates.length; d++) {
+      var lesMatieres = parDate[lesDates[d]];
+      var finAcces = new Date(Number(lesDates[d]));
+      var quoiAcces = (nbDispo > 0 && lesMatieres.length >= nbDispo)
+        ? 'toutes les matières'
+        : lesMatieres.map(function (mAcces) {
+            return echapperHtml(mAcces.court || mAcces.nom);
+          }).join(', ');
+      lignes += '<div class="reg-carte reg-ligne">' +
+        '<span class="reg-nom">' + echapperHtml(nomClasse(cidClasse)) +
+        ' — ' + quoiAcces + '</span>' +
+        '<span class="reg-date">jusqu\'au ' +
+        finAcces.getDate() + '/' + (finAcces.getMonth() + 1) + '/' +
+        finAcces.getFullYear() + '</span></div>';
     }
   }
   if (lignes) {
@@ -710,10 +632,9 @@ function afficherReglages() {
     html += 'pour voir le prix et demander un accès.</div>';
     html += '</div>';
   }
-  html += '<div class="reg-note">⚠️ <strong>Important :</strong> tes accès ';
-  html += 'sont enregistrés sur cet appareil. Si tu effaces les données du ';
-  html += 'navigateur ou de l\'application, tu peux les perdre. ';
-  html += 'Écris-nous si cela arrive : on te donne un code de restauration.</div>';
+  html += '<div class="reg-note">⚠️ Tes accès sont liés à cet appareil. ';
+  html += 'Si tu changes de téléphone ou effaces les données, écris-nous ';
+  html += 'sur Tsiky avec ton ID : on te redonne l\'accès.</div>';
 
   // Ton identifiant : l'élève le retrouve ici sans passer par le paiement.
   var id = obtenirIdAppareil();
@@ -723,22 +644,16 @@ function afficherReglages() {
   html += '<button class="reg-btn" type="button" id="reg-copier" ';
   html += 'onclick="copierIdReglages(this)">Copier</button>';
   html += '</div>';
-  html += '<div class="reg-aide">C\'est ton code personnel dans Guide. ';
-  html += 'Envoie-le avec ta demande quand tu paies un accès.</div>';
+  html += '<div class="reg-aide">À envoyer avec ta demande de paiement.</div>';
 
-  // Aide : Tsiky d'abord — la discussion reste enregistrée longtemps,
-  // contrairement à un SMS qui peut s'effacer.
+  // Besoin d'aide : un seul canal depuis v3.12 — Tsiky. Le SMS et le
+  // numéro répété sont retirés (décision de Binou : fini les explications).
   html += '<h3 class="titre-section">Besoin d\'aide ?</h3>';
   html += '<div class="reg-carte">';
   html += '<div class="reg-btns">';
   html += '<a class="reg-btn" ';
   html += 'href="https://tomainazo2580.github.io/tsiky/">💬 Écrire sur Tsiky</a>';
-  html += '<a class="reg-btn reg-btn-secondaire" ';
-  html += 'href="sms:0343994907">📩 SMS au 034 39 949 07</a>';
   html += '</div>';
-  html += '<div class="reg-aide">Numéro : 034 39 949 07. ';
-  html += 'Sur Tsiky, la discussion reste enregistrée : tu pourras ';
-  html += 'toujours y retrouver ton code, même des mois plus tard.</div>';
   html += '</div>';
 
   // Affichage.

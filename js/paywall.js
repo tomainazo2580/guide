@@ -1,4 +1,10 @@
 // ===== GUIDE — Paywall et filtre des examens =====
+// v3.05 (04/12/2026) : PAYWALL PLUS COHÉRENT (décision de Binou) — le
+//         bouton SMS pré-rempli et toutes les mentions SMS sont retirés :
+//         un seul canal, Tsiky (tout élève du Guide a Tsiky dans la poche).
+//         L'aide passe de cinq lignes à une seule : « Écris ton ID sur
+//         Tsiky au 034 39 949 07 ». Prix, numéros, ID, champ code et
+//         activation : inchangés.
 // v3.04 (02/12/2026) : « 💬 Ouvrir Tsiky » ouvre Tsiky dans le MÊME onglet
 // (plus jamais un second onglet qui traîne) et la flèche ← du téléphone
 // ramène sur cette page de paiement, champ code prêt — même si Chrome
@@ -84,13 +90,6 @@
     var classe = nomClasse(classeId);
     var matiere = nomMatiere(classeId, matiereId);
     var prix = PRIX_MATIERE[classeId];
-
-    var texteSms =
-      'Bonjour, je souhaite débloquer Guide.\n' +
-      'ID : ' + id + '\n' +
-      'Classe : ' + classe + '\n' +
-      'Matière : ' + matiere + '\n' +
-      'Référence du paiement : ';
 
     var html = '';
 
@@ -313,8 +312,7 @@
     html += '</div>';
 
     // Étape 1 : paie, puis envoie ta demande — une seule carte.
-    // Tsiky en PREMIER bouton : la discussion reste enregistrée longtemps
-    // (l'élève retrouvera toujours son code), un SMS peut s'effacer.
+    // v3.05 : Tsiky est l'UNIQUE bouton — le SMS pré-rempli est retiré.
     html += '<div class="paiement-carte">';
     html += '<div class="paiement-etape">';
     html += '<span class="paiement-numero-etape">1</span>';
@@ -345,21 +343,14 @@
     html += '<a class="paiement-lien" ';
     html += 'href="https://tomainazo2580.github.io/tsiky/">💬 Ouvrir Tsiky</a>';
 
-    html += '<a class="paiement-lien paiement-lien-secondaire" ';
-    html += 'href="sms:0343994907?body=' +
-      encodeURIComponent(texteSms) + '">📩 Envoyer un SMS</a>';
-
     html += '</div>';
 
+    // v3.05 : une seule ligne d'aide, un seul canal — Tsiky. (Les cinq
+    // lignes d'explications et le SMS sont retirés. Dans Tsiky, ce bouton
+    // referme l'incrustation et ramène directement dans le chat.)
     html += '<div class="paiement-aide">';
-    html += 'Sur Tsiky, écris au 034 39 949 07. Ton code te reviendra ';
-    html += 'dans cette même discussion : elle reste enregistrée, ';
-    html += 'tu pourras toujours y retrouver ton code. ';
-    html += 'Un SMS au même numéro marche aussi, mais il peut s’effacer.';
-    html += '<br><br>Tu as déjà l’app Tsiky sur ton téléphone ? ';
-    html += 'Son icône suffit : ta discussion y reste enregistrée. ';
-    html += 'Sinon, le bouton ouvre Tsiky ici même, et la flèche ← du ';
-    html += 'téléphone te ramènera sur cette page pour entrer ton code.';
+    html += 'Écris ton ID sur Tsiky au 034 39 949 07 : ';
+    html += 'ton code te reviendra dans la même discussion.';
     html += '</div>';
     html += '</div>';
 
@@ -371,8 +362,8 @@
     html += '</div>';
 
     html += '<div class="paiement-texte">';
-    html += 'Après vérification du paiement, tu recevras un code ';
-    html += 'dans la discussion Tsiky (ou par SMS).';
+    html += 'Après vérification du paiement, tu recevras ton code ';
+    html += 'dans la discussion Tsiky.';
     html += '</div>';
 
     html += '<label class="paiement-label" for="code-deblocage" ';

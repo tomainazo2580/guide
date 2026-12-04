@@ -1,4 +1,8 @@
 // ===== GUIDE — Accueil, reprendre et partage =====
+// v5 (décision de Binou, app unique) : « Partager Guide » est retiré —
+// le partage de Tsiky vit dans Tsiky. La ligne Reprendre ne dépend plus
+// d'un bouton Partager présent dans le HTML, et la fenêtre de partage
+// du Guide est supprimée avec lui.
 
 (function () {
   var ancienAccueil = afficherAccueil;
@@ -397,8 +401,7 @@
     if (!fond) return;
 
     var classes = fond.querySelector('.acc-classes');
-    var partager = fond.querySelector('.acc-partager');
-    if (!classes || !partager) return;
+    if (!classes) return;
 
     var ligne = document.createElement('div');
     ligne.className = 'guide-acc-ligne';
@@ -446,10 +449,9 @@
 
     boutonReprendre.appendChild(detail);
 
-    partager.textContent = 'Partager Guide';
-
+    // v5 : plus de bouton « Partager Guide » ici — un seul bouton,
+    // Reprendre, dans la colonne d'actions.
     actions.appendChild(boutonReprendre);
-    actions.appendChild(partager);
 
     classes.parentNode.insertBefore(ligne, classes);
     ligne.appendChild(classes);
@@ -474,97 +476,6 @@
 
       if (bouton) lignes[i].remove();
     }
-  };
-
-  // ---------- Fenêtre de partage ----------
-
-  afficherPartage = function () {
-    if (verrouExamen()) {
-      afficherVerrouillage();
-      return;
-    }
-
-    if (document.getElementById('guide-partage-fond')) return;
-
-    var boutonOrigine = document.activeElement;
-    var fond = document.createElement('div');
-
-    fond.id = 'guide-partage-fond';
-    fond.className = 'guide-partage-fond';
-
-    fond.innerHTML =
-      '<div class="guide-partage-fenetre" role="dialog" ' +
-      'aria-modal="true" aria-labelledby="guide-partage-titre">' +
-        '<button class="guide-partage-fermer" type="button" ' +
-          'aria-label="Fermer">×</button>' +
-        '<h2 id="guide-partage-titre">Partager Guide</h2>' +
-        '<p>Scanne ce QR code ou envoie le lien à un ami.</p>' +
-        '<div class="guide-partage-qr">' +
-          '<img src="icons/qr-guide.png" alt="QR code vers Guide">' +
-        '</div>' +
-        '<div class="guide-partage-lien"></div>' +
-        '<div class="guide-partage-boutons">' +
-          '<button class="guide-partage-copier" type="button">' +
-            'Copier le lien' +
-          '</button>' +
-          '<button class="guide-partage-envoyer" type="button">' +
-            'Envoyer le lien' +
-          '</button>' +
-        '</div>' +
-      '</div>';
-
-    fond.querySelector('.guide-partage-lien').textContent = GUIDE_URL;
-
-    var image = fond.querySelector('img');
-
-    image.onerror = function () {
-      image.parentNode.textContent =
-        'QR code indisponible. Utilise le lien ci-dessous.';
-    };
-
-    function fermer() {
-      document.removeEventListener('keydown', surTouche);
-      fond.remove();
-
-      if (boutonOrigine && typeof boutonOrigine.focus === 'function') {
-        boutonOrigine.focus();
-      }
-    }
-
-    function surTouche(event) {
-      if (event.key === 'Escape') fermer();
-    }
-
-    fond.querySelector('.guide-partage-fermer').onclick = fermer;
-
-    fond.querySelector('.guide-partage-copier').onclick = function () {
-      copierGuide();
-    };
-
-    fond.querySelector('.guide-partage-envoyer').onclick = function () {
-      if (!navigator.share) {
-        copierGuide();
-        return;
-      }
-
-      navigator.share({
-        title: 'Guide',
-        text: 'Découvre Guide pour réviser :',
-        url: GUIDE_URL
-      }).catch(function (erreur) {
-        if (!erreur || erreur.name !== 'AbortError') {
-          copierGuide();
-        }
-      });
-    };
-
-    fond.addEventListener('click', function (event) {
-      if (event.target === fond) fermer();
-    });
-
-    document.addEventListener('keydown', surTouche);
-    document.body.appendChild(fond);
-    fond.querySelector('.guide-partage-fermer').focus();
   };
 
   // Redessine l'accueil déjà affiché au démarrage.
