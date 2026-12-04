@@ -1,4 +1,7 @@
-// ===== GUIDE — Service worker RÉPARÉ (v1) =====
+// ===== GUIDE — Service worker RÉPARÉ (v2 — app unique, 04/12/2026) =====
+// v2 : le nom du cache change (guide-cache-v2) pour pousser la mise à
+// jour v3.12/v3.05/v5 (bannière et partage retirés, réglages épurés,
+// paywall sans SMS) sur les téléphones. Le reste : inchangé.
 // DIAGNOSTIC du 01/12/2026 : l'ancien fichier service-worker.js contenait
 // par erreur une COPIE de index.html → l'inscription échouait en silence,
 // rien n'était mis en cache, et TOUT (11 Mo de cours) était re-téléchargé
@@ -19,7 +22,7 @@
 // pour un fichier de cours (si un chapitre disparaissait, GitHub Pages
 // renverrait une page 404 en HTML — il ne faut pas la garder).
 
-var CACHE_GUIDE = 'guide-cache-v1';
+var CACHE_GUIDE = 'guide-cache-v2';
 
 // Le strict minimum à l'installation ; tout le reste est mis en cache
 // dès la première utilisation (stratégie « cache d'abord »).
